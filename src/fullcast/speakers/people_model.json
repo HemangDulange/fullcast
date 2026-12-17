@@ -1,0 +1,33 @@
+{
+ "features": [
+  "log_count",
+  "titled",
+  "known_first",
+  "tag",
+  "verb_after",
+  "place_before",
+  "called",
+  "mid_sentence",
+  "possessive",
+  "in_quote",
+  "multiword",
+  "the_before",
+  "lower_seen"
+ ],
+ "bias": -4.58169,
+ "weights": [
+  4.41952,
+  0.432,
+  1.25771,
+  1.82469,
+  1.25514,
+  -3.80383,
+  1.76191,
+  1.81729,
+  2.95819,
+  -0.50283,
+  -0.1759,
+  -2.47646,
+  -1.86737
+ ]
+}

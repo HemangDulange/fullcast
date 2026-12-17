@@ -1,0 +1,100 @@
+"""Run the trained speaker model with onnxruntime, one window at a time."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from pathlib import Path
+
+import numpy as np
+
+from fullcast.speakers.decode import LineScores
+from fullcast.speakers.evidence import Evidence
+from fullcast.speakers.windows import (
+    OTHER,
+    PARA,
+    QUOTE_CLOSE,
+    QUOTE_OPEN,
+    SLOTS,
+    Vocab,
+    build_streams,
+    make_window,
+    name_encoder,
+    plan_windows,
+)  # fmt: skip
+
+BUDGET, LEFT, RIGHT = 512, 200, 80
+
+
+class SpeakerRanker:
+    """Loads ``speaker.onnx`` and ``tokenizer.json`` from a folder."""
+
+    def __init__(self, folder: Path, threads: int = 0):
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+
+        self.meta = json.loads((folder / "speaker.json").read_text(encoding="utf-8"))
+        self.tok = Tokenizer.from_file(str(folder / "tokenizer.json"))
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = threads
+        opts.enable_cpu_mem_arena = False  # give memory back between windows
+        self.session = ort.InferenceSession(
+            str(folder / "speaker.onnx"), opts, providers=["CPUExecutionProvider"]
+        )
+
+        def tid(token: str) -> int:
+            i = self.tok.token_to_id(token)
+            if i is None:
+                raise ValueError(f"tokenizer has no {token}")
+            return int(i)
+
+        self.vocab = Vocab(
+            tid("[CLS]"), tid("[SEP]"), tid(QUOTE_OPEN), tid(QUOTE_CLOSE), tid(PARA), tid(OTHER),
+            tuple(tid(f"[C{i}]") for i in range(SLOTS)),
+        )  # fmt: skip
+
+    def encode(self, texts: list[str]) -> list[list[int]]:
+        out: list[list[int]] = []
+        for i in range(0, len(texts), 2000):
+            out.extend(e.ids for e in self.tok.encode_batch(texts[i : i + 2000], add_special_tokens=False))
+        return out
+
+    def score(self, ev: Evidence, progress: Callable[[float], None] | None = None) -> list[LineScores]:
+        """Scores for every line. Overlapping windows are resolved by taking the one with most context."""
+        names = name_encoder(ev, self.encode)
+        best: dict[int, tuple[int, LineScores]] = {}
+        streams = build_streams(ev, self.encode, self.vocab)
+        jobs = [(s, w) for s in streams for w in plan_windows(s, BUDGET, LEFT, RIGHT, overlap=True)]
+        for done, (s, span) in enumerate(jobs):
+            w = make_window(ev, s, span, self.vocab, names)
+            feats = np.array([ev.features(n, w.candidates) for n in w.lines], dtype=np.float32)
+            if not w.candidates:
+                continue
+            scores, pair = self.session.run(
+                None,
+                {
+                    "input_ids": np.array(w.ids, dtype=np.int64),
+                    "opens": np.array(w.opens, dtype=np.int64),
+                    "closes": np.array(w.closes, dtype=np.int64),
+                    "slots": np.array(w.slots, dtype=np.int64),
+                    "features": feats,
+                },
+            )
+            scores = scores - np.logaddexp.reduce(scores, axis=1, keepdims=True)
+            for i, n in enumerate(w.lines):
+                if n in best and best[n][0] >= w.room[i]:
+                    continue
+                gap = 99
+                if n and ev.lines[n - 1].chapter == ev.lines[n].chapter:
+                    gap = ev.lines[n].first_paragraph - ev.lines[n - 1].last_paragraph
+                # Inside the window the previous line may be missing; then the pair scores say nothing.
+                one = float(pair[i, 0]) if i >= 1 else 0.0
+                two = float(pair[i, 1]) if i >= 2 else 0.0
+                best[n] = (
+                    w.room[i],
+                    LineScores(list(w.candidates), [float(x) for x in scores[i]], one, two, gap),
+                )
+            if progress:
+                progress((done + 1) / len(jobs))
+        empty = LineScores([], [], 0.0, 0.0, 99)
+        return [best[n][1] if n in best else empty for n in range(len(ev.lines))]
