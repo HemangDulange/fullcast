@@ -73,7 +73,7 @@ def main():
     books = prepare(novels("train"), "training", encode, vocab)
     log = (a.out / "log.jsonl").open("a", encoding="utf-8")
     total = a.epochs * len(epoch_windows(books, vocab, random.Random(1), a.budget)) // a.batch
-    base = [g["lr"] if step == 0 else lr for g, lr in zip(opt.param_groups, (a.lr, a.lr * 10))]
+    base = [g["lr"] if step == 0 else lr for g, lr in zip(opt.param_groups, (a.lr, a.lr * 10), strict=False)]
     print(f"{total} steps planned, starting at {step} (epoch {epoch}, batch {at})", flush=True)
 
     def save(epoch, at):
@@ -95,12 +95,12 @@ def main():
             wrng = random.Random(f"{a.seed}-{epoch}-{at}")
             warm = min(1.0, (step + 1) / (0.06 * total))
             scale = warm * max(0.02, 0.5 * (1 + math.cos(math.pi * min(1, step / max(1, total)))))
-            for g, lr in zip(opt.param_groups, base):
+            for g, lr in zip(opt.param_groups, base, strict=False):
                 g["lr"] = lr * scale
             for b, s, span in batches[at]:
                 gold, ev, _, names = books[b]
 
-                def order(p):
+                def order(p, wrng=wrng):
                     p = list(p)
                     wrng.shuffle(p)
                     return p

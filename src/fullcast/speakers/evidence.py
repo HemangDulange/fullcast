@@ -6,6 +6,7 @@ This module only reads the book; nothing here decides anything. The same evidenc
 from __future__ import annotations
 
 import bisect
+import itertools
 import math
 import re
 from dataclasses import dataclass, field
@@ -246,9 +247,7 @@ class Evidence:
             line = Line(n, parts, first, last, p0.chapter)
             line.before = Span(lo, parts[0].start) if parts[0].start - lo > 2 else None
             line.after = Span(parts[-1].end, hi) if hi - parts[-1].end > 2 else None
-            line.inside = [
-                Span(a.end, b.start) for a, b in zip(parts, parts[1:], strict=False) if b.start > a.end
-            ]
+            line.inside = [Span(a.end, b.start) for a, b in itertools.pairwise(parts) if b.start > a.end]
             out.append(line)
         return out
 
