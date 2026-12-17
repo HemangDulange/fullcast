@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from fullcast.data.split import AUTHORS, check_allowed, part_of
+from fullcast.speakers.names import Person
 from fullcast.text.model import Book, Span
 from fullcast.text.normalize import normalize_newlines
 
@@ -76,6 +77,15 @@ class GoldNovel:
     text: str
     characters: list[GoldCharacter]
     quotes: list[GoldQuote]
+    narrator: int | None = None
+
+    def people(self) -> list[Person]:
+        """The annotated cast in the form the attribution code uses."""
+        genders = {"M": "M", "F": "F"}
+        return [
+            Person(c.id, c.name, c.aliases, genders.get(c.gender, "U"), c.id == self.narrator)
+            for c in self.characters
+        ]
 
     def character(self, cid: int) -> GoldCharacter:
         return next(c for c in self.characters if c.id == cid)
@@ -118,10 +128,21 @@ def load_novel(name: str, purpose: str) -> GoldNovel:
     if normalize_newlines(text) != text.replace("\u00a0", " ") or text.startswith("\ufeff"):
         raise ValueError(f"{name}: offsets would shift under normalisation")
     characters: list[GoldCharacter] = []
+    narrator = None
     for row in _rows(d / "character_info.csv"):
         aliases = {" ".join(str(a).split()) for a in _literal(row["Aliases"])} | {row["Main Name"].strip()}
+        pseudo = {a for a in aliases if a.startswith("_") or a == "Narr"}
+        if pseudo & {"_narr", "Narr"} and row["Main Name"].strip() not in NOT_A_PERSON:
+            narrator = int(row["Character ID"])
+        aliases -= pseudo
         characters.append(
-            GoldCharacter(int(row["Character ID"]), row["Main Name"].strip(), sorted(aliases - {""}), row["Gender"], row["Category"])
+            GoldCharacter(
+                int(row["Character ID"]),
+                row["Main Name"].strip(),
+                sorted(aliases - {""}),
+                row["Gender"],
+                row["Category"],
+            )
         )
     lookup: dict[str, int] = {}
     for c in characters:
@@ -155,7 +176,7 @@ def load_novel(name: str, purpose: str) -> GoldNovel:
     meta = next(r for r in _rows(pdnc_dir() / "PDNC-Novel-Index.csv") if r["Folder Name"] == name)
     return GoldNovel(
         name, AUTHORS[name], part_of(name), meta["Narrative Person"].startswith("1"), text,
-        [c for c in characters if c.id not in skip], quotes,
+        [c for c in characters if c.id not in skip], quotes, narrator,
     )  # fmt: skip
 
 

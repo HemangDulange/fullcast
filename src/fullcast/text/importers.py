@@ -11,7 +11,13 @@ from urllib.parse import unquote
 from xml.etree import ElementTree as ET
 
 from fullcast.text.model import Book
-from fullcast.text.normalize import decode, header_field, normalize_newlines, strip_gutenberg, strip_illustrations
+from fullcast.text.normalize import (
+    decode,
+    header_field,
+    normalize_newlines,
+    strip_gutenberg,
+    strip_illustrations,
+)
 from fullcast.text.quotes import detect_style, find_quotes
 from fullcast.text.structure import find_structure
 
@@ -177,7 +183,11 @@ def _check_drm(z: zipfile.ZipFile, names: set[str], budget: list[int]) -> None:
         "This book is protected by DRM. Fullcast does not remove protection; use a DRM-free copy that you "
         "have the right to use."
     )
-    if any(i.flag_bits & 1 for i in z.infolist()) or "META-INF/rights.xml" in names or "META-INF/sinf.xml" in names:
+    if (
+        any(i.flag_bits & 1 for i in z.infolist())
+        or "META-INF/rights.xml" in names
+        or "META-INF/sinf.xml" in names
+    ):
         raise locked
     if "META-INF/encryption.xml" in names:
         root = _xml(_read(z, "META-INF/encryption.xml", budget))
@@ -236,7 +246,12 @@ def _epub_blocks(blks: list[tuple[bool, str]]) -> list[tuple[bool, str]]:
     """Join consecutive heading blocks so "Chapter 1" and its title stay one heading."""
     out: list[tuple[bool, str]] = []
     for is_heading, body in blks:
-        if is_heading and out and out[-1][0] and re.match(r"(?i)^(?:chapter|[ivxlc]+\.?$|\d+\.?$)", out[-1][1]):
+        if (
+            is_heading
+            and out
+            and out[-1][0]
+            and re.match(r"(?i)^(?:chapter|[ivxlc]+\.?$|\d+\.?$)", out[-1][1])
+        ):
             out[-1] = (True, out[-1][1] + "\n" + body)
         else:
             out.append((is_heading, body))

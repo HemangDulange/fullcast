@@ -5,7 +5,9 @@ from __future__ import annotations
 import re
 
 _START = re.compile(r"^\*\*\* ?START OF (?:THE|THIS) PROJECT GUTENBERG.*$", re.M | re.I)
-_END = re.compile(r"^(?:\*\*\* ?END OF (?:THE|THIS) PROJECT GUTENBERG.*|End of (?:the )?Project Gutenberg.*)$", re.M | re.I)
+_END = re.compile(
+    r"^(?:\*\*\* ?END OF (?:THE|THIS) PROJECT GUTENBERG.*|End of (?:the )?Project Gutenberg.*)$", re.M | re.I
+)
 _HEADER = r"^{}:[ \t]*(.+(?:\n[ \t]{{2,}}\S.*)*)$"
 
 

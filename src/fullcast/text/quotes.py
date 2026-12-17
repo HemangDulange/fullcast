@@ -7,10 +7,11 @@ from dataclasses import dataclass
 
 from fullcast.text.model import Paragraph, Quote, QuoteKind, Span
 
-# Words that start with an apostrophe, so that mark never opens a quote.
+# Words that start with an apostrophe, so that mark never opens a quote. Forms that are also ordinary
+# words ("and", "till", "cause") are left out: in narration a quote starting with them is far likelier.
 _ELISIONS = re.compile(
-    r"['’](?:tis|twas|twere|twill|twould|em|un|bout|cause|cos|ere|til|till|pon|tother|eard|im|is|er|ad|ave|"
-    r"ow|e|ouse|alf|and|n|neath|gainst|mongst|low|fraid|specially|spect|scuse|ome|ere's|ain't|\d\ds?)\b",
+    r"['’](?:tis|twas|twere|twill|twould|tisn|twasn|em|un|bout|cos|tother|eard|ad|ave|ow|ouse|alf|neath|"
+    r"gainst|mongst|fraid|spect|scuse|\d\ds?)\b",
     re.I,
 )
 _THOUGHT_VERB = (
@@ -26,6 +27,11 @@ _LEAD_THOUGHT = re.compile(
 )
 _ITALIC = re.compile(r"_([^_]{12,600}?)_", re.S)
 _WORD = re.compile(r"[A-Za-z]")
+
+_MENTION_LEAD = re.compile(
+    r"\b(?:the|an?|of|to|as|be|is|was|called|named|entitled|labelled|marked|word|words|his|her|their|my|your|"
+    r"sing|sang|sung|or|than|with|from|by)$"
+)
 
 OPEN, CLOSE, EITHER = 1, -1, 0
 
@@ -73,16 +79,16 @@ def _mark_role(text: str, i: int, lo: int, hi: int, style: Style) -> int | None:
         return OPEN
     if c in "”»":
         return CLOSE
-    if style.single and c == "’" or c == "'":
+    if (style.single and c == "’") or c == "'":
         if not style.single:
             return None
         if before.isalnum() and after.isalnum():
             return None  # don't, o'clock
         if _ELISIONS.match(text, i) and not before.isalnum() and before not in ".,!?;:—-":
             return None
-        if c == "’" and not before.isalnum() and before not in ".,!?;:—-…)”\"_*":
+        if c == "’" and not before.isalnum() and before not in '.,!?;:—-…)”"_*':
             return None  # a stray apostrophe such as ’Enry
-        if before.isspace() or before in "([—-_“\"" or i == lo:
+        if before.isspace() or before in '([—-_“"' or i == lo:
             if after.isspace():
                 return None
             return OPEN if before not in "—-" or after.isalnum() else EITHER
@@ -123,12 +129,12 @@ def scan_paragraph(text: str, lo: int, hi: int, style: Style) -> list[_Piece]:
             if open_at is None:
                 if role != CLOSE or (text[i] in "\"'" and role == EITHER):
                     open_at = i + 1
-                elif not pieces and text[i] in "”\"" and i - lo > 1 and role == CLOSE:
+                elif not pieces and text[i] in '”"' and i - lo > 1 and role == CLOSE:
                     pass  # a closing mark with no opening one: a typo, or the tail of a lost quote
             elif role in (CLOSE, EITHER):
                 pieces.append(_Piece(open_at, i, True, True))
                 open_at = None
-            elif text[i] in "“\"" and role == OPEN and not style.single:
+            elif text[i] in '“"' and role == OPEN and not style.single:
                 # A new opening mark while one is open: the closing mark was forgotten. End the first
                 # piece at the last sentence punctuation before this mark if there is some.
                 cut = max(text.rfind(p, open_at, i) for p in (".", "!", "?", ",", "-", "—"))
@@ -152,11 +158,14 @@ def _trim(text: str, a: int, b: int) -> Span:
 def _is_mention(text: str, a: int, b: int, lo: int, hi: int) -> bool:
     """A quoted word or title inside a sentence (the word "love", the "Emma") rather than speech."""
     body = text[a:b].strip()
+    lead = text[lo : a - 1].rstrip(" \n")
+    if body[-1:] in ",." and len(body.split()) <= 4 and _MENTION_LEAD.search(lead[-24:]):
+        return True  # American editions put the comma inside: the so-called "House," as they said
     if body[-1:] in ".!?,;:—-…" or body.endswith("--"):
         return False
     before = text[lo : a - 1].rstrip()
     after = text[b + 1 : hi].lstrip(" \n")
-    if not before or before[-1] in ",:.!?—-;”\"":
+    if not before or before[-1] in ',:.!?—-;”"':
         return False
     words = body.split()
     # Running straight on in lower case, with no comma before it: part of the sentence's grammar.
