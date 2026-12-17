@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+node_modules/
+dist/
+build/
+# never committed: datasets, models, generated audio, user books
+/external/
+/models/
+/work/
+*.onnx
+*.onnx_data
+*.bin
+*.npz
+!src/fullcast/assets/*.npz
+*.m4b
+*.wav
+test-results/
+playwright-report/

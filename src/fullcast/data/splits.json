@@ -1,0 +1,39 @@
+{
+  "seed": 20261217,
+  "unit": "novel",
+  "test_authors_unseen_in_training": true,
+  "train": [
+    "APassageToIndia",
+    "AlicesAdventuresInWonderland",
+    "DaisyMiller",
+    "Emma",
+    "HardTimes",
+    "HowardsEnd",
+    "MansfieldPark",
+    "NorthangerAbbey",
+    "OliverTwist",
+    "SenseAndSensibility",
+    "TheGambler",
+    "TheInvisibleMan",
+    "TheMysteriousAffairAtStyles",
+    "ThePictureOfDorianGray",
+    "TheSportOfTheGods",
+    "TheSunAlsoRises"
+  ],
+  "validation": [
+    "ARoomWithAView",
+    "Persuasion",
+    "PrideAndPrejudice",
+    "WhereAngelsFearToTread"
+  ],
+  "test": [
+    "AHandfulOfDust",
+    "AnneOfGreenGables",
+    "NightAndDay",
+    "TheAgeOfInnocence",
+    "TheAwakening",
+    "TheManWhoWasThursday",
+    "TheSignOfTheFour",
+    "WinnieThePooh"
+  ]
+}
