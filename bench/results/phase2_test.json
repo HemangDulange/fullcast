@@ -1,0 +1,788 @@
+{
+ "date": "2026-12-18",
+ "model_sha256": "b88a0cd7aff589747b6c730db3f47a277c62e6f011d4660d135818d7a1b3c06b",
+ "chain_sha256": "53c11cada0421126b041ff299824c1b5f04652fe3aa2d766c6c95a6b92f57467",
+ "model_megabytes": 152,
+ "methods": {
+  "fullcast_given_cast": {
+   "micro": {
+    "all": 0.7615,
+    "named": 0.9025,
+    "pronoun": 0.7296,
+    "unattributed": 0.6717
+   },
+   "macro": 0.7716,
+   "quotes": {
+    "all": 9888,
+    "named": 3168,
+    "pronoun": 2759,
+    "unattributed": 3941
+   },
+   "per_novel": {
+    "AHandfulOfDust": {
+     "all": 0.6525,
+     "named": 0.8557,
+     "pronoun": 0.602,
+     "unattributed": 0.6103
+    },
+    "AnneOfGreenGables": {
+     "all": 0.9314,
+     "named": 0.9685,
+     "pronoun": 0.7569,
+     "unattributed": 0.9551
+    },
+    "NightAndDay": {
+     "all": 0.8431,
+     "named": 0.9521,
+     "pronoun": 0.7996,
+     "unattributed": 0.7439
+    },
+    "TheAgeOfInnocence": {
+     "all": 0.6691,
+     "named": 0.8294,
+     "pronoun": 0.6512,
+     "unattributed": 0.6166
+    },
+    "TheAwakening": {
+     "all": 0.8733,
+     "named": 0.9778,
+     "pronoun": 0.8919,
+     "unattributed": 0.8068
+    },
+    "TheManWhoWasThursday": {
+     "all": 0.7434,
+     "named": 0.8612,
+     "pronoun": 0.5659,
+     "unattributed": 0.4634
+    },
+    "TheSignOfTheFour": {
+     "all": 0.7016,
+     "named": 0.9506,
+     "pronoun": 0.806,
+     "unattributed": 0.5657
+    },
+    "WinnieThePooh": {
+     "all": 0.7583,
+     "named": 0.8228,
+     "pronoun": 0.6645,
+     "unattributed": 0.7154
+    }
+   },
+   "interval95": {
+    "all": [
+     0.6864,
+     0.8432
+    ],
+    "named": [
+     0.8499,
+     0.945
+    ],
+    "pronoun": [
+     0.6415,
+     0.7911
+    ],
+    "unattributed": [
+     0.61,
+     0.8033
+    ]
+   }
+  },
+  "fullcast_given_cast_ranker_only": {
+   "micro": {
+    "all": 0.6959,
+    "named": 0.9028,
+    "pronoun": 0.7086,
+    "unattributed": 0.5214
+   },
+   "macro": 0.7072,
+   "quotes": {
+    "all": 9888,
+    "named": 3168,
+    "pronoun": 2759,
+    "unattributed": 3941
+   },
+   "per_novel": {
+    "AHandfulOfDust": {
+     "all": 0.5293,
+     "named": 0.8557,
+     "pronoun": 0.592,
+     "unattributed": 0.4447
+    },
+    "AnneOfGreenGables": {
+     "all": 0.903,
+     "named": 0.9717,
+     "pronoun": 0.7735,
+     "unattributed": 0.8522
+    },
+    "NightAndDay": {
+     "all": 0.8077,
+     "named": 0.9493,
+     "pronoun": 0.7763,
+     "unattributed": 0.6119
+    },
+    "TheAgeOfInnocence": {
+     "all": 0.6116,
+     "named": 0.8333,
+     "pronoun": 0.5943,
+     "unattributed": 0.532
+    },
+    "TheAwakening": {
+     "all": 0.7449,
+     "named": 0.9333,
+     "pronoun": 0.8649,
+     "unattributed": 0.5644
+    },
+    "TheManWhoWasThursday": {
+     "all": 0.7534,
+     "named": 0.8712,
+     "pronoun": 0.6085,
+     "unattributed": 0.2683
+    },
+    "TheSignOfTheFour": {
+     "all": 0.5922,
+     "named": 0.9753,
+     "pronoun": 0.7586,
+     "unattributed": 0.3792
+    },
+    "WinnieThePooh": {
+     "all": 0.7158,
+     "named": 0.8205,
+     "pronoun": 0.6711,
+     "unattributed": 0.5731
+    }
+   },
+   "interval95": {
+    "all": [
+     0.5957,
+     0.8043
+    ],
+    "named": [
+     0.8518,
+     0.945
+    ],
+    "pronoun": [
+     0.6263,
+     0.7725
+    ],
+    "unattributed": [
+     0.4523,
+     0.6708
+    ]
+   }
+  },
+  "fullcast_own_cast": {
+   "micro": {
+    "all": 0.7195,
+    "named": 0.8674,
+    "pronoun": 0.6607,
+    "unattributed": 0.6425
+   },
+   "macro": 0.7207,
+   "quotes": {
+    "all": 9888,
+    "named": 3168,
+    "pronoun": 2759,
+    "unattributed": 3941
+   },
+   "per_novel": {
+    "AHandfulOfDust": {
+     "all": 0.6329,
+     "named": 0.8264,
+     "pronoun": 0.5771,
+     "unattributed": 0.5935
+    },
+    "AnneOfGreenGables": {
+     "all": 0.9097,
+     "named": 0.9591,
+     "pronoun": 0.7182,
+     "unattributed": 0.9208
+    },
+    "NightAndDay": {
+     "all": 0.8388,
+     "named": 0.9548,
+     "pronoun": 0.7733,
+     "unattributed": 0.7844
+    },
+    "TheAgeOfInnocence": {
+     "all": 0.5635,
+     "named": 0.7421,
+     "pronoun": 0.5249,
+     "unattributed": 0.5233
+    },
+    "TheAwakening": {
+     "all": 0.8305,
+     "named": 0.9037,
+     "pronoun": 0.827,
+     "unattributed": 0.7955
+    },
+    "TheManWhoWasThursday": {
+     "all": 0.6083,
+     "named": 0.7344,
+     "pronoun": 0.3837,
+     "unattributed": 0.5122
+    },
+    "TheSignOfTheFour": {
+     "all": 0.6469,
+     "named": 0.9877,
+     "pronoun": 0.7586,
+     "unattributed": 0.4832
+    },
+    "WinnieThePooh": {
+     "all": 0.7347,
+     "named": 0.8159,
+     "pronoun": 0.5921,
+     "unattributed": 0.6917
+    }
+   },
+   "interval95": {
+    "all": [
+     0.6289,
+     0.8146
+    ],
+    "named": [
+     0.7818,
+     0.9337
+    ],
+    "pronoun": [
+     0.5301,
+     0.753
+    ],
+    "unattributed": [
+     0.5695,
+     0.7827
+    ]
+   }
+  },
+  "fullcast_own_cast_one_voice": {
+   "micro": {
+    "all": 0.6996,
+    "named": 0.8535,
+    "pronoun": 0.6372,
+    "unattributed": 0.6207
+   },
+   "macro": 0.6979,
+   "quotes": {
+    "all": 9888,
+    "named": 3168,
+    "pronoun": 2759,
+    "unattributed": 3941
+   },
+   "per_novel": {
+    "AHandfulOfDust": {
+     "all": 0.6213,
+     "named": 0.824,
+     "pronoun": 0.5622,
+     "unattributed": 0.5802
+    },
+    "AnneOfGreenGables": {
+     "all": 0.9022,
+     "named": 0.948,
+     "pronoun": 0.7182,
+     "unattributed": 0.9156
+    },
+    "NightAndDay": {
+     "all": 0.8364,
+     "named": 0.9479,
+     "pronoun": 0.7733,
+     "unattributed": 0.7844
+    },
+    "TheAgeOfInnocence": {
+     "all": 0.5018,
+     "named": 0.7063,
+     "pronoun": 0.4591,
+     "unattributed": 0.4542
+    },
+    "TheAwakening": {
+     "all": 0.8168,
+     "named": 0.8963,
+     "pronoun": 0.7892,
+     "unattributed": 0.7955
+    },
+    "TheManWhoWasThursday": {
+     "all": 0.5945,
+     "named": 0.7163,
+     "pronoun": 0.376,
+     "unattributed": 0.5122
+    },
+    "TheSignOfTheFour": {
+     "all": 0.5969,
+     "named": 0.9136,
+     "pronoun": 0.7026,
+     "unattributed": 0.4434
+    },
+    "WinnieThePooh": {
+     "all": 0.7134,
+     "named": 0.8019,
+     "pronoun": 0.5724,
+     "unattributed": 0.6601
+    }
+   },
+   "interval95": {
+    "all": [
+     0.5981,
+     0.8023
+    ],
+    "named": [
+     0.7631,
+     0.9223
+    ],
+    "pronoun": [
+     0.4951,
+     0.742
+    ],
+    "unattributed": [
+     0.5323,
+     0.7759
+    ]
+   }
+  },
+  "nearest_name": {
+   "micro": {
+    "all": 0.4722,
+    "named": 0.8134,
+    "pronoun": 0.2976,
+    "unattributed": 0.3192
+   },
+   "macro": 0.4782,
+   "quotes": {
+    "all": 9888,
+    "named": 3168,
+    "pronoun": 2759,
+    "unattributed": 3941
+   },
+   "per_novel": {
+    "AHandfulOfDust": {
+     "all": 0.3988,
+     "named": 0.7628,
+     "pronoun": 0.3383,
+     "unattributed": 0.3196
+    },
+    "AnneOfGreenGables": {
+     "all": 0.5895,
+     "named": 0.8362,
+     "pronoun": 0.2652,
+     "unattributed": 0.3298
+    },
+    "NightAndDay": {
+     "all": 0.5079,
+     "named": 0.8973,
+     "pronoun": 0.2945,
+     "unattributed": 0.31
+    },
+    "TheAgeOfInnocence": {
+     "all": 0.4034,
+     "named": 0.7897,
+     "pronoun": 0.2669,
+     "unattributed": 0.3679
+    },
+    "TheAwakening": {
+     "all": 0.4795,
+     "named": 0.8593,
+     "pronoun": 0.3892,
+     "unattributed": 0.3485
+    },
+    "TheManWhoWasThursday": {
+     "all": 0.5557,
+     "named": 0.7465,
+     "pronoun": 0.2481,
+     "unattributed": 0.1951
+    },
+    "TheSignOfTheFour": {
+     "all": 0.3422,
+     "named": 0.963,
+     "pronoun": 0.2586,
+     "unattributed": 0.2477
+    },
+    "WinnieThePooh": {
+     "all": 0.5483,
+     "named": 0.7343,
+     "pronoun": 0.4474,
+     "unattributed": 0.2846
+    }
+   },
+   "interval95": {
+    "all": [
+     0.4167,
+     0.5342
+    ],
+    "named": [
+     0.7598,
+     0.8637
+    ],
+    "pronoun": [
+     0.2664,
+     0.3404
+    ],
+    "unattributed": [
+     0.2862,
+     0.3468
+    ]
+   }
+  },
+  "novelgraph_given_cast": {
+   "micro": {
+    "all": 0.6736,
+    "named": 0.8595,
+    "pronoun": 0.6966,
+    "unattributed": 0.509
+   },
+   "macro": 0.6846,
+   "quotes": {
+    "all": 9888,
+    "named": 3168,
+    "pronoun": 2759,
+    "unattributed": 3941
+   },
+   "per_novel": {
+    "AHandfulOfDust": {
+     "all": 0.4955,
+     "named": 0.8386,
+     "pronoun": 0.6368,
+     "unattributed": 0.3978
+    },
+    "AnneOfGreenGables": {
+     "all": 0.8562,
+     "named": 0.9339,
+     "pronoun": 0.7238,
+     "unattributed": 0.7916
+    },
+    "NightAndDay": {
+     "all": 0.7972,
+     "named": 0.8795,
+     "pronoun": 0.8057,
+     "unattributed": 0.6146
+    },
+    "TheAgeOfInnocence": {
+     "all": 0.6116,
+     "named": 0.7262,
+     "pronoun": 0.6388,
+     "unattributed": 0.5354
+    },
+    "TheAwakening": {
+     "all": 0.7483,
+     "named": 0.9037,
+     "pronoun": 0.7946,
+     "unattributed": 0.6364
+    },
+    "TheManWhoWasThursday": {
+     "all": 0.7259,
+     "named": 0.829,
+     "pronoun": 0.5891,
+     "unattributed": 0.3659
+    },
+    "TheSignOfTheFour": {
+     "all": 0.5297,
+     "named": 0.9753,
+     "pronoun": 0.4957,
+     "unattributed": 0.4434
+    },
+    "WinnieThePooh": {
+     "all": 0.7123,
+     "named": 0.8135,
+     "pronoun": 0.6184,
+     "unattributed": 0.6047
+    }
+   },
+   "interval95": {
+    "all": [
+     0.5673,
+     0.7805
+    ],
+    "named": [
+     0.8119,
+     0.9003
+    ],
+    "pronoun": [
+     0.5947,
+     0.7693
+    ],
+    "unattributed": [
+     0.4294,
+     0.6616
+    ]
+   }
+  },
+  "novelgraph_own_cast": {
+   "micro": {
+    "all": 0.5754,
+    "named": 0.7285,
+    "pronoun": 0.5661,
+    "unattributed": 0.4598
+   },
+   "macro": 0.5718,
+   "quotes": {
+    "all": 9888,
+    "named": 3168,
+    "pronoun": 2759,
+    "unattributed": 3941
+   },
+   "per_novel": {
+    "AHandfulOfDust": {
+     "all": 0.4763,
+     "named": 0.7775,
+     "pronoun": 0.602,
+     "unattributed": 0.3903
+    },
+    "AnneOfGreenGables": {
+     "all": 0.8361,
+     "named": 0.9118,
+     "pronoun": 0.6851,
+     "unattributed": 0.7836
+    },
+    "NightAndDay": {
+     "all": 0.7709,
+     "named": 0.8932,
+     "pronoun": 0.7419,
+     "unattributed": 0.6092
+    },
+    "TheAgeOfInnocence": {
+     "all": 0.3546,
+     "named": 0.4881,
+     "pronoun": 0.3007,
+     "unattributed": 0.3489
+    },
+    "TheAwakening": {
+     "all": 0.7466,
+     "named": 0.8963,
+     "pronoun": 0.7838,
+     "unattributed": 0.6439
+    },
+    "TheManWhoWasThursday": {
+     "all": 0.4493,
+     "named": 0.5312,
+     "pronoun": 0.3256,
+     "unattributed": 0.2439
+    },
+    "TheSignOfTheFour": {
+     "all": 0.5844,
+     "named": 0.9877,
+     "pronoun": 0.5043,
+     "unattributed": 0.5413
+    },
+    "WinnieThePooh": {
+     "all": 0.3561,
+     "named": 0.3986,
+     "pronoun": 0.4539,
+     "unattributed": 0.2213
+    }
+   },
+   "interval95": {
+    "all": [
+     0.4436,
+     0.7166
+    ],
+    "named": [
+     0.5516,
+     0.8683
+    ],
+    "pronoun": [
+     0.3862,
+     0.7017
+    ],
+    "unattributed": [
+     0.3784,
+     0.6254
+    ]
+   }
+  }
+ },
+ "gains": {
+  "fullcast_given_cast - nearest_name": {
+   "gain": 0.2893,
+   "interval95": [
+    0.2506,
+    0.3306
+   ]
+  },
+  "fullcast_given_cast - novelgraph_given_cast": {
+   "gain": 0.0879,
+   "interval95": [
+    0.0492,
+    0.1298
+   ]
+  },
+  "fullcast_own_cast - nearest_name": {
+   "gain": 0.2473,
+   "interval95": [
+    0.1793,
+    0.3056
+   ]
+  },
+  "fullcast_own_cast - novelgraph_own_cast": {
+   "gain": 0.144,
+   "interval95": [
+    0.0894,
+    0.2091
+   ]
+  },
+  "fullcast_own_cast_one_voice - novelgraph_own_cast": {
+   "gain": 0.1242,
+   "interval95": [
+    0.075,
+    0.1848
+   ]
+  }
+ },
+ "quotes_per_novel": {
+  "AHandfulOfDust": 2337,
+  "AnneOfGreenGables": 1196,
+  "NightAndDay": 2091,
+  "TheAgeOfInnocence": 1393,
+  "TheAwakening": 584,
+  "TheManWhoWasThursday": 799,
+  "TheSignOfTheFour": 640,
+  "WinnieThePooh": 848
+ },
+ "confidence": {
+  "given_cast": {
+   "ece": 0.0355,
+   "brier": 0.1354,
+   "bins": [
+    {
+     "from": 0.2,
+     "to": 0.3,
+     "lines": 9,
+     "confidence": 0.2972,
+     "accuracy": 0.0
+    },
+    {
+     "from": 0.3,
+     "to": 0.4,
+     "lines": 435,
+     "confidence": 0.3649,
+     "accuracy": 0.2575
+    },
+    {
+     "from": 0.4,
+     "to": 0.5,
+     "lines": 787,
+     "confidence": 0.4497,
+     "accuracy": 0.4193
+    },
+    {
+     "from": 0.5,
+     "to": 0.6,
+     "lines": 719,
+     "confidence": 0.5498,
+     "accuracy": 0.509
+    },
+    {
+     "from": 0.6,
+     "to": 0.7,
+     "lines": 1148,
+     "confidence": 0.6553,
+     "accuracy": 0.5915
+    },
+    {
+     "from": 0.7,
+     "to": 0.8,
+     "lines": 1107,
+     "confidence": 0.7541,
+     "accuracy": 0.7254
+    },
+    {
+     "from": 0.8,
+     "to": 0.9,
+     "lines": 848,
+     "confidence": 0.8548,
+     "accuracy": 0.7972
+    },
+    {
+     "from": 0.9,
+     "to": 1.0,
+     "lines": 4807,
+     "confidence": 0.9688,
+     "accuracy": 0.9494
+    }
+   ],
+   "accuracy_after_checking_least_sure": {
+    "5%": 0.7897,
+    "10%": 0.8098,
+    "20%": 0.851,
+    "30%": 0.8883
+   }
+  },
+  "own_cast": {
+   "ece": 0.0414,
+   "brier": 0.1536,
+   "bins": [
+    {
+     "from": 0.0,
+     "to": 0.1,
+     "lines": 47,
+     "confidence": 0.0731,
+     "accuracy": 0.1915
+    },
+    {
+     "from": 0.1,
+     "to": 0.2,
+     "lines": 157,
+     "confidence": 0.1565,
+     "accuracy": 0.2102
+    },
+    {
+     "from": 0.2,
+     "to": 0.3,
+     "lines": 277,
+     "confidence": 0.2595,
+     "accuracy": 0.2924
+    },
+    {
+     "from": 0.3,
+     "to": 0.4,
+     "lines": 426,
+     "confidence": 0.3517,
+     "accuracy": 0.3146
+    },
+    {
+     "from": 0.4,
+     "to": 0.5,
+     "lines": 400,
+     "confidence": 0.4525,
+     "accuracy": 0.3525
+    },
+    {
+     "from": 0.5,
+     "to": 0.6,
+     "lines": 1414,
+     "confidence": 0.5458,
+     "accuracy": 0.5057
+    },
+    {
+     "from": 0.6,
+     "to": 0.7,
+     "lines": 680,
+     "confidence": 0.6564,
+     "accuracy": 0.6176
+    },
+    {
+     "from": 0.7,
+     "to": 0.8,
+     "lines": 1125,
+     "confidence": 0.7456,
+     "accuracy": 0.712
+    },
+    {
+     "from": 0.8,
+     "to": 0.9,
+     "lines": 1230,
+     "confidence": 0.8705,
+     "accuracy": 0.8195
+    },
+    {
+     "from": 0.9,
+     "to": 1.0,
+     "lines": 4104,
+     "confidence": 0.9545,
+     "accuracy": 0.9191
+    }
+   ],
+   "accuracy_after_checking_least_sure": {
+    "5%": 0.7461,
+    "10%": 0.7698,
+    "20%": 0.8122,
+    "30%": 0.8492
+   }
+  }
+ }
+}

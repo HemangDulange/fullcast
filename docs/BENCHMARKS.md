@@ -55,3 +55,76 @@ Share of annotated quotes given the right speaker. Quotes by a group or an unkno
 | TheSignOfTheFour | 34.2% | 53.0% | 58.4% |
 | WinnieThePooh | 54.8% | 71.2% | 35.6% |
 
+## Trained speaker model (phase 2)
+
+Scored once, on 2026-12-18, on the 8 test novels, after the model and all settings were fixed. Intervals are 95%, from resampling novels and then quotes.
+
+| Method | All | 95% interval | Named | Pronoun | Unattributed | Mean over novels |
+|---|---|---|---|---|---|---|
+| **Fullcast, given the annotated cast** | 76.1% | 68.6 to 84.3% | 90.2% | 73.0% | 67.2% | 77.2% |
+| NovelGraph, given the annotated cast | 67.4% | 56.7 to 78.0% | 86.0% | 69.7% | 50.9% | 68.5% |
+| Nearest name, given the annotated cast | 47.2% | 41.7 to 53.4% | 81.3% | 29.8% | 31.9% | 47.8% |
+| **Fullcast, finding its own cast** | 72.0% | 62.9 to 81.5% | 86.7% | 66.1% | 64.2% | 72.1% |
+| Fullcast, own cast, split characters counted as wrong | 70.0% | 59.8 to 80.2% | 85.4% | 63.7% | 62.1% | 69.8% |
+| NovelGraph, finding its own cast | 57.5% | 44.4 to 71.7% | 72.9% | 56.6% | 46.0% | 57.2% |
+| Fullcast without the conversation step | 69.6% | 59.6 to 80.4% | 90.3% | 70.9% | 52.1% | 70.7% |
+
+Gain over the baselines, in percentage points, measured on the same quotes:
+
+| Comparison | Gain | 95% interval |
+|---|---|---|
+| Fullcast, given the annotated cast over Nearest name, given the annotated cast | +28.9 | +25.1 to +33.1 |
+| Fullcast, given the annotated cast over NovelGraph, given the annotated cast | +8.8 | +4.9 to +13.0 |
+| Fullcast, finding its own cast over Nearest name, given the annotated cast | +24.7 | +17.9 to +30.6 |
+| Fullcast, finding its own cast over NovelGraph, finding its own cast | +14.4 | +8.9 to +20.9 |
+| Fullcast, own cast, split characters counted as wrong over NovelGraph, finding its own cast | +12.4 | +7.5 to +18.5 |
+
+### Each test novel
+
+| Novel | Quotes | Fullcast, given cast | Named | Pronoun | Unattributed | Fullcast, own cast | NovelGraph, given cast |
+|---|---|---|---|---|---|---|---|
+| AHandfulOfDust | 2337 | 65.2% | 85.6% | 60.2% | 61.0% | 63.3% | 49.5% |
+| AnneOfGreenGables | 1196 | 93.1% | 96.9% | 75.7% | 95.5% | 91.0% | 85.6% |
+| NightAndDay | 2091 | 84.3% | 95.2% | 80.0% | 74.4% | 83.9% | 79.7% |
+| TheAgeOfInnocence | 1393 | 66.9% | 82.9% | 65.1% | 61.7% | 56.4% | 61.2% |
+| TheAwakening | 584 | 87.3% | 97.8% | 89.2% | 80.7% | 83.0% | 74.8% |
+| TheManWhoWasThursday | 799 | 74.3% | 86.1% | 56.6% | 46.3% | 60.8% | 72.6% |
+| TheSignOfTheFour | 640 | 70.2% | 95.1% | 80.6% | 56.6% | 64.7% | 53.0% |
+| WinnieThePooh | 848 | 75.8% | 82.3% | 66.5% | 71.5% | 73.5% | 71.2% |
+
+### How accurate the confidence scores are
+
+On the test novels. Calibration error is the average gap between the stated confidence and the share that was right; 0 is perfect.
+
+| Cast | Calibration error | Brier score |
+|---|---|---|
+| annotated | 3.5 points | 0.135 |
+| found by Fullcast | 4.1 points | 0.154 |
+
+| Stated confidence (own cast) | Lines | Average stated | Actually right |
+|---|---|---|---|
+| 0 to 10% | 47 | 7.3% | 19.1% |
+| 10 to 20% | 157 | 15.7% | 21.0% |
+| 20 to 30% | 277 | 25.9% | 29.2% |
+| 30 to 40% | 426 | 35.2% | 31.5% |
+| 40 to 50% | 400 | 45.2% | 35.2% |
+| 50 to 60% | 1414 | 54.6% | 50.6% |
+| 60 to 70% | 680 | 65.6% | 61.8% |
+| 70 to 80% | 1125 | 74.6% | 71.2% |
+| 80 to 90% | 1230 | 87.1% | 82.0% |
+| 90 to 100% | 4104 | 95.5% | 91.9% |
+
+Accuracy of the remaining lines when a person checks the least sure ones first (own cast): 74.6% after checking 5%, 77.0% after checking 10%, 81.2% after checking 20%, 84.9% after checking 30%.
+
+### Validation novels, used for tuning
+
+With the annotated cast: 63.5% for the ranker alone and 75.8% with the conversation step. These numbers are optimistic because settings were chosen on them.
+
+### Memory and speed
+
+Whole books in a fresh process, finding their own cast, on 2 cores, x86_64, Linux without a GPU. The target laptop was not available to measure.
+
+| Book | Words | Lines | Peak memory | Time |
+|---|---|---|---|---|
+| WhereAngelsFearToTread | 50138 | 969 | 472 MB | 4.4 min |
+| PrideAndPrejudice | 121798 | 1313 | 505 MB | 8.1 min |

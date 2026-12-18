@@ -22,7 +22,8 @@ The trained files are not in this repository. They belong in `models/speaker/`. 
 cd training
 ../.venv/bin/python fit_people.py
 ../.venv/bin/python train_speaker.py --out ../work/speaker --epochs 2 --budget 512
-../.venv/bin/python export_speaker.py ../work/speaker/last ../models/speaker
+../.venv/bin/python train_speaker.py --out ../work/speaker3 --epochs 1 --budget 512 --lr 2e-5 --rename 0.5 --seed 5 --start-from ../work/speaker/last
+../.venv/bin/python export_speaker.py ../work/speaker3/last ../models/speaker
 cd ../bench
 ../.venv/bin/python phase2_validate.py
 ```

@@ -1,0 +1,17 @@
+{
+ "machine": "2 cores, x86_64, Linux",
+ "books": {
+  "WhereAngelsFearToTread": {
+   "lines": 969,
+   "words": 50138,
+   "seconds": 261.2,
+   "peak_mb": 472
+  },
+  "PrideAndPrejudice": {
+   "lines": 1313,
+   "words": 121798,
+   "seconds": 487.8,
+   "peak_mb": 505
+  }
+ }
+}
