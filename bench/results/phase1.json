@@ -1,0 +1,948 @@
+{
+ "pdnc_commit": "e507a27b89a85c1e9710a897ad0b3f5a9ad73dc4",
+ "date": "2026-12-18",
+ "quotes": {
+  "train": {
+   "novels": 16,
+   "exact": {
+    "precision": 0.96,
+    "recall": 0.9778,
+    "f1": 0.9688,
+    "found": 29589,
+    "predicted": 30821,
+    "matched": 29589,
+    "gold": 30261
+   },
+   "overlap": {
+    "precision": 0.9683,
+    "recall": 0.997,
+    "f1": 0.9825,
+    "found": 29845,
+    "predicted": 30821,
+    "matched": 30171,
+    "gold": 30261
+   },
+   "split_quotes_joined": {
+    "right": 6679,
+    "total": 6833,
+    "share": 0.9775
+   },
+   "single_quote_typesetting_overlap": {
+    "precision": 0.9655,
+    "recall": 0.9946,
+    "f1": 0.9798,
+    "found": 29584,
+    "predicted": 30642,
+    "matched": 30098,
+    "gold": 30261
+   },
+   "per_novel": {
+    "APassageToIndia": {
+     "exact": {
+      "precision": 0.9582,
+      "recall": 0.9842,
+      "f1": 0.971,
+      "found": 2360,
+      "predicted": 2463,
+      "matched": 2360,
+      "gold": 2398
+     },
+     "overlap": {
+      "precision": 0.9655,
+      "recall": 0.9987,
+      "f1": 0.9818,
+      "found": 2378,
+      "predicted": 2463,
+      "matched": 2395,
+      "gold": 2398
+     }
+    },
+    "AlicesAdventuresInWonderland": {
+     "exact": {
+      "precision": 0.9278,
+      "recall": 0.9809,
+      "f1": 0.9536,
+      "found": 1028,
+      "predicted": 1108,
+      "matched": 1028,
+      "gold": 1048
+     },
+     "overlap": {
+      "precision": 0.9368,
+      "recall": 0.9943,
+      "f1": 0.9647,
+      "found": 1038,
+      "predicted": 1108,
+      "matched": 1042,
+      "gold": 1048
+     }
+    },
+    "DaisyMiller": {
+     "exact": {
+      "precision": 0.9836,
+      "recall": 0.9903,
+      "f1": 0.9869,
+      "found": 718,
+      "predicted": 730,
+      "matched": 718,
+      "gold": 725
+     },
+     "overlap": {
+      "precision": 0.9877,
+      "recall": 0.9986,
+      "f1": 0.9931,
+      "found": 721,
+      "predicted": 730,
+      "matched": 724,
+      "gold": 725
+     }
+    },
+    "Emma": {
+     "exact": {
+      "precision": 0.9136,
+      "recall": 0.9028,
+      "f1": 0.9082,
+      "found": 1904,
+      "predicted": 2084,
+      "matched": 1904,
+      "gold": 2109
+     },
+     "overlap": {
+      "precision": 0.9496,
+      "recall": 0.9919,
+      "f1": 0.9703,
+      "found": 1979,
+      "predicted": 2084,
+      "matched": 2092,
+      "gold": 2109
+     }
+    },
+    "HardTimes": {
+     "exact": {
+      "precision": 0.9686,
+      "recall": 0.9843,
+      "f1": 0.9764,
+      "found": 2376,
+      "predicted": 2453,
+      "matched": 2376,
+      "gold": 2414
+     },
+     "overlap": {
+      "precision": 0.9731,
+      "recall": 0.9888,
+      "f1": 0.9809,
+      "found": 2387,
+      "predicted": 2453,
+      "matched": 2387,
+      "gold": 2414
+     }
+    },
+    "HowardsEnd": {
+     "exact": {
+      "precision": 0.9482,
+      "recall": 0.9891,
+      "f1": 0.9682,
+      "found": 3077,
+      "predicted": 3245,
+      "matched": 3077,
+      "gold": 3111
+     },
+     "overlap": {
+      "precision": 0.9516,
+      "recall": 0.9981,
+      "f1": 0.9743,
+      "found": 3088,
+      "predicted": 3245,
+      "matched": 3105,
+      "gold": 3111
+     }
+    },
+    "MansfieldPark": {
+     "exact": {
+      "precision": 0.9519,
+      "recall": 0.9847,
+      "f1": 0.968,
+      "found": 1544,
+      "predicted": 1622,
+      "matched": 1544,
+      "gold": 1568
+     },
+     "overlap": {
+      "precision": 0.9568,
+      "recall": 0.9968,
+      "f1": 0.9764,
+      "found": 1552,
+      "predicted": 1622,
+      "matched": 1563,
+      "gold": 1568
+     }
+    },
+    "NorthangerAbbey": {
+     "exact": {
+      "precision": 0.951,
+      "recall": 0.9951,
+      "f1": 0.9725,
+      "found": 1009,
+      "predicted": 1061,
+      "matched": 1009,
+      "gold": 1014
+     },
+     "overlap": {
+      "precision": 0.951,
+      "recall": 0.9951,
+      "f1": 0.9725,
+      "found": 1009,
+      "predicted": 1061,
+      "matched": 1009,
+      "gold": 1014
+     }
+    },
+    "OliverTwist": {
+     "exact": {
+      "precision": 0.9908,
+      "recall": 0.9925,
+      "f1": 0.9917,
+      "found": 4221,
+      "predicted": 4260,
+      "matched": 4221,
+      "gold": 4253
+     },
+     "overlap": {
+      "precision": 0.9937,
+      "recall": 0.9995,
+      "f1": 0.9966,
+      "found": 4233,
+      "predicted": 4260,
+      "matched": 4251,
+      "gold": 4253
+     }
+    },
+    "SenseAndSensibility": {
+     "exact": {
+      "precision": 0.9638,
+      "recall": 0.9663,
+      "f1": 0.965,
+      "found": 1491,
+      "predicted": 1547,
+      "matched": 1491,
+      "gold": 1543
+     },
+     "overlap": {
+      "precision": 0.9774,
+      "recall": 1.0,
+      "f1": 0.9886,
+      "found": 1512,
+      "predicted": 1547,
+      "matched": 1543,
+      "gold": 1543
+     }
+    },
+    "TheGambler": {
+     "exact": {
+      "precision": 0.949,
+      "recall": 0.9765,
+      "f1": 0.9626,
+      "found": 1041,
+      "predicted": 1097,
+      "matched": 1041,
+      "gold": 1066
+     },
+     "overlap": {
+      "precision": 0.9572,
+      "recall": 0.9953,
+      "f1": 0.9759,
+      "found": 1050,
+      "predicted": 1097,
+      "matched": 1061,
+      "gold": 1066
+     }
+    },
+    "TheInvisibleMan": {
+     "exact": {
+      "precision": 0.9398,
+      "recall": 0.9398,
+      "f1": 0.9398,
+      "found": 1170,
+      "predicted": 1245,
+      "matched": 1170,
+      "gold": 1245
+     },
+     "overlap": {
+      "precision": 0.9647,
+      "recall": 0.9984,
+      "f1": 0.9812,
+      "found": 1201,
+      "predicted": 1245,
+      "matched": 1243,
+      "gold": 1245
+     }
+    },
+    "TheMysteriousAffairAtStyles": {
+     "exact": {
+      "precision": 0.9728,
+      "recall": 0.9697,
+      "f1": 0.9712,
+      "found": 2145,
+      "predicted": 2205,
+      "matched": 2145,
+      "gold": 2212
+     },
+     "overlap": {
+      "precision": 0.9855,
+      "recall": 0.9973,
+      "f1": 0.9914,
+      "found": 2173,
+      "predicted": 2205,
+      "matched": 2206,
+      "gold": 2212
+     }
+    },
+    "ThePictureOfDorianGray": {
+     "exact": {
+      "precision": 0.9693,
+      "recall": 0.988,
+      "f1": 0.9785,
+      "found": 1482,
+      "predicted": 1529,
+      "matched": 1482,
+      "gold": 1500
+     },
+     "overlap": {
+      "precision": 0.9751,
+      "recall": 0.9993,
+      "f1": 0.9871,
+      "found": 1491,
+      "predicted": 1529,
+      "matched": 1499,
+      "gold": 1500
+     }
+    },
+    "TheSportOfTheGods": {
+     "exact": {
+      "precision": 0.937,
+      "recall": 0.9914,
+      "f1": 0.9634,
+      "found": 803,
+      "predicted": 857,
+      "matched": 803,
+      "gold": 810
+     },
+     "overlap": {
+      "precision": 0.9393,
+      "recall": 0.9988,
+      "f1": 0.9681,
+      "found": 805,
+      "predicted": 857,
+      "matched": 809,
+      "gold": 810
+     }
+    },
+    "TheSunAlsoRises": {
+     "exact": {
+      "precision": 0.9713,
+      "recall": 0.9923,
+      "f1": 0.9817,
+      "found": 3220,
+      "predicted": 3315,
+      "matched": 3220,
+      "gold": 3245
+     },
+     "overlap": {
+      "precision": 0.9738,
+      "recall": 0.9991,
+      "f1": 0.9863,
+      "found": 3228,
+      "predicted": 3315,
+      "matched": 3242,
+      "gold": 3245
+     }
+    }
+   }
+  },
+  "validation": {
+   "novels": 4,
+   "exact": {
+    "precision": 0.9428,
+    "recall": 0.9836,
+    "f1": 0.9628,
+    "found": 5523,
+    "predicted": 5858,
+    "matched": 5523,
+    "gold": 5615
+   },
+   "overlap": {
+    "precision": 0.9505,
+    "recall": 0.9988,
+    "f1": 0.974,
+    "found": 5568,
+    "predicted": 5858,
+    "matched": 5608,
+    "gold": 5615
+   },
+   "split_quotes_joined": {
+    "right": 1136,
+    "total": 1147,
+    "share": 0.9904
+   },
+   "single_quote_typesetting_overlap": {
+    "precision": 0.951,
+    "recall": 0.9961,
+    "f1": 0.973,
+    "found": 5534,
+    "predicted": 5819,
+    "matched": 5593,
+    "gold": 5615
+   },
+   "per_novel": {
+    "ARoomWithAView": {
+     "exact": {
+      "precision": 0.9366,
+      "recall": 0.9648,
+      "f1": 0.9505,
+      "found": 1919,
+      "predicted": 2049,
+      "matched": 1919,
+      "gold": 1989
+     },
+     "overlap": {
+      "precision": 0.9541,
+      "recall": 0.9985,
+      "f1": 0.9758,
+      "found": 1955,
+      "predicted": 2049,
+      "matched": 1986,
+      "gold": 1989
+     }
+    },
+    "Persuasion": {
+     "exact": {
+      "precision": 0.8755,
+      "recall": 0.9897,
+      "f1": 0.9291,
+      "found": 675,
+      "predicted": 771,
+      "matched": 675,
+      "gold": 682
+     },
+     "overlap": {
+      "precision": 0.8781,
+      "recall": 0.9956,
+      "f1": 0.9332,
+      "found": 677,
+      "predicted": 771,
+      "matched": 679,
+      "gold": 682
+     }
+    },
+    "PrideAndPrejudice": {
+     "exact": {
+      "precision": 0.9565,
+      "recall": 0.9918,
+      "f1": 0.9738,
+      "found": 1694,
+      "predicted": 1771,
+      "matched": 1694,
+      "gold": 1708
+     },
+     "overlap": {
+      "precision": 0.9599,
+      "recall": 0.9994,
+      "f1": 0.9793,
+      "found": 1700,
+      "predicted": 1771,
+      "matched": 1707,
+      "gold": 1708
+     }
+    },
+    "WhereAngelsFearToTread": {
+     "exact": {
+      "precision": 0.9747,
+      "recall": 0.9992,
+      "f1": 0.9868,
+      "found": 1235,
+      "predicted": 1267,
+      "matched": 1235,
+      "gold": 1236
+     },
+     "overlap": {
+      "precision": 0.9755,
+      "recall": 1.0,
+      "f1": 0.9876,
+      "found": 1236,
+      "predicted": 1267,
+      "matched": 1236,
+      "gold": 1236
+     }
+    }
+   }
+  }
+ },
+ "speakers": {
+  "train": {
+   "nearest_name": {
+    "micro": {
+     "all": 0.4579,
+     "named": 0.8063,
+     "pronoun": 0.2679,
+     "unattributed": 0.3255
+    },
+    "macro": 0.4618,
+    "quotes": {
+     "all": 22699,
+     "named": 6892,
+     "pronoun": 5342,
+     "unattributed": 10460
+    },
+    "per_novel": {
+     "APassageToIndia": {
+      "all": 0.3401,
+      "named": 0.8182,
+      "pronoun": 0.2459,
+      "unattributed": 0.2613
+     },
+     "AlicesAdventuresInWonderland": {
+      "all": 0.6471,
+      "named": 0.6889,
+      "pronoun": 0.4915,
+      "unattributed": 0.1
+     },
+     "DaisyMiller": {
+      "all": 0.5255,
+      "named": 0.8803,
+      "pronoun": 0.28,
+      "unattributed": 0.2328
+     },
+     "Emma": {
+      "all": 0.398,
+      "named": 0.8082,
+      "pronoun": 0.178,
+      "unattributed": 0.2983
+     },
+     "HardTimes": {
+      "all": 0.4934,
+      "named": 0.7412,
+      "pronoun": 0.2475,
+      "unattributed": 0.2939
+     },
+     "HowardsEnd": {
+      "all": 0.4256,
+      "named": 0.8737,
+      "pronoun": 0.2595,
+      "unattributed": 0.3113
+     },
+     "MansfieldPark": {
+      "all": 0.3918,
+      "named": 0.7073,
+      "pronoun": 0.2292,
+      "unattributed": 0.2311
+     },
+     "NorthangerAbbey": {
+      "all": 0.4086,
+      "named": 0.8353,
+      "pronoun": 0.2031,
+      "unattributed": 0.3235
+     },
+     "OliverTwist": {
+      "all": 0.5722,
+      "named": 0.808,
+      "pronoun": 0.2534,
+      "unattributed": 0.2295
+     },
+     "SenseAndSensibility": {
+      "all": 0.4184,
+      "named": 0.7555,
+      "pronoun": 0.2008,
+      "unattributed": 0.2741
+     },
+     "TheGambler": {
+      "all": 0.4316,
+      "named": 0.7978,
+      "pronoun": 0.3895,
+      "unattributed": 0.3771
+     },
+     "TheInvisibleMan": {
+      "all": 0.5199,
+      "named": 0.7299,
+      "pronoun": 0.4808,
+      "unattributed": 0.2827
+     },
+     "TheMysteriousAffairAtStyles": {
+      "all": 0.4406,
+      "named": 0.8787,
+      "pronoun": 0.2119,
+      "unattributed": 0.4219
+     },
+     "ThePictureOfDorianGray": {
+      "all": 0.4663,
+      "named": 0.9146,
+      "pronoun": 0.3343,
+      "unattributed": 0.3543
+     },
+     "TheSportOfTheGods": {
+      "all": 0.4234,
+      "named": 0.8039,
+      "pronoun": 0.3298,
+      "unattributed": 0.3629
+     },
+     "TheSunAlsoRises": {
+      "all": 0.487,
+      "named": 0.9615,
+      "pronoun": 0.2171,
+      "unattributed": 0.3843
+     }
+    }
+   },
+   "novelgraph_given_cast": {
+    "micro": {
+     "all": 0.6422,
+     "named": 0.8735,
+     "pronoun": 0.5979,
+     "unattributed": 0.5126
+    },
+    "macro": 0.6615,
+    "quotes": {
+     "all": 22699,
+     "named": 6892,
+     "pronoun": 5342,
+     "unattributed": 10460
+    },
+    "per_novel": {
+     "APassageToIndia": {
+      "all": 0.5293,
+      "named": 0.7922,
+      "pronoun": 0.5142,
+      "unattributed": 0.4719
+     },
+     "AlicesAdventuresInWonderland": {
+      "all": 0.8321,
+      "named": 0.8541,
+      "pronoun": 0.7712,
+      "unattributed": 0.3
+     },
+     "DaisyMiller": {
+      "all": 0.8618,
+      "named": 0.9658,
+      "pronoun": 0.745,
+      "unattributed": 0.8534
+     },
+     "Emma": {
+      "all": 0.5976,
+      "named": 0.8286,
+      "pronoun": 0.5608,
+      "unattributed": 0.5075
+     },
+     "HardTimes": {
+      "all": 0.7041,
+      "named": 0.8073,
+      "pronoun": 0.5763,
+      "unattributed": 0.6344
+     },
+     "HowardsEnd": {
+      "all": 0.589,
+      "named": 0.8807,
+      "pronoun": 0.6398,
+      "unattributed": 0.4707
+     },
+     "MansfieldPark": {
+      "all": 0.638,
+      "named": 0.8135,
+      "pronoun": 0.5625,
+      "unattributed": 0.5417
+     },
+     "NorthangerAbbey": {
+      "all": 0.5867,
+      "named": 0.8294,
+      "pronoun": 0.5547,
+      "unattributed": 0.5184
+     },
+     "OliverTwist": {
+      "all": 0.7511,
+      "named": 0.9342,
+      "pronoun": 0.4849,
+      "unattributed": 0.6311
+     },
+     "SenseAndSensibility": {
+      "all": 0.6857,
+      "named": 0.8874,
+      "pronoun": 0.6181,
+      "unattributed": 0.5653
+     },
+     "TheGambler": {
+      "all": 0.661,
+      "named": 0.6966,
+      "pronoun": 0.7158,
+      "unattributed": 0.5825
+     },
+     "TheInvisibleMan": {
+      "all": 0.6626,
+      "named": 0.7981,
+      "pronoun": 0.6603,
+      "unattributed": 0.497
+     },
+     "TheMysteriousAffairAtStyles": {
+      "all": 0.5078,
+      "named": 0.9038,
+      "pronoun": 0.5989,
+      "unattributed": 0.4077
+     },
+     "ThePictureOfDorianGray": {
+      "all": 0.8386,
+      "named": 0.9715,
+      "pronoun": 0.6775,
+      "unattributed": 0.8756
+     },
+     "TheSportOfTheGods": {
+      "all": 0.5469,
+      "named": 0.7059,
+      "pronoun": 0.6649,
+      "unattributed": 0.4371
+     },
+     "TheSunAlsoRises": {
+      "all": 0.5912,
+      "named": 0.9497,
+      "pronoun": 0.6294,
+      "unattributed": 0.4428
+     }
+    }
+   },
+   "novelgraph_own_cast": {
+    "micro": {
+     "all": 0.5506,
+     "named": 0.7615,
+     "pronoun": 0.5146,
+     "unattributed": 0.4302
+    },
+    "macro": 0.5588,
+    "quotes": {
+     "all": 22699,
+     "named": 6892,
+     "pronoun": 5342,
+     "unattributed": 10460
+    },
+    "per_novel": {
+     "APassageToIndia": {
+      "all": 0.414,
+      "named": 0.6039,
+      "pronoun": 0.4329,
+      "unattributed": 0.3612
+     },
+     "AlicesAdventuresInWonderland": {
+      "all": 0.5093,
+      "named": 0.4798,
+      "pronoun": 0.6949,
+      "unattributed": 0.0
+     },
+     "DaisyMiller": {
+      "all": 0.8564,
+      "named": 0.9658,
+      "pronoun": 0.73,
+      "unattributed": 0.8534
+     },
+     "Emma": {
+      "all": 0.5819,
+      "named": 0.8235,
+      "pronoun": 0.549,
+      "unattributed": 0.4855
+     },
+     "HardTimes": {
+      "all": 0.6683,
+      "named": 0.8073,
+      "pronoun": 0.5424,
+      "unattributed": 0.5502
+     },
+     "HowardsEnd": {
+      "all": 0.4866,
+      "named": 0.7632,
+      "pronoun": 0.5213,
+      "unattributed": 0.3781
+     },
+     "MansfieldPark": {
+      "all": 0.5127,
+      "named": 0.6788,
+      "pronoun": 0.4917,
+      "unattributed": 0.3981
+     },
+     "NorthangerAbbey": {
+      "all": 0.5914,
+      "named": 0.8059,
+      "pronoun": 0.5391,
+      "unattributed": 0.5368
+     },
+     "OliverTwist": {
+      "all": 0.6329,
+      "named": 0.8189,
+      "pronoun": 0.3566,
+      "unattributed": 0.5574
+     },
+     "SenseAndSensibility": {
+      "all": 0.5954,
+      "named": 0.8379,
+      "pronoun": 0.4764,
+      "unattributed": 0.4711
+     },
+     "TheGambler": {
+      "all": 0.4993,
+      "named": 0.3034,
+      "pronoun": 0.5842,
+      "unattributed": 0.4512
+     },
+     "TheInvisibleMan": {
+      "all": 0.406,
+      "named": 0.6156,
+      "pronoun": 0.5705,
+      "unattributed": 0.0744
+     },
+     "TheMysteriousAffairAtStyles": {
+      "all": 0.4632,
+      "named": 0.8745,
+      "pronoun": 0.5989,
+      "unattributed": 0.3478
+     },
+     "ThePictureOfDorianGray": {
+      "all": 0.7515,
+      "named": 0.8943,
+      "pronoun": 0.5828,
+      "unattributed": 0.7888
+     },
+     "TheSportOfTheGods": {
+      "all": 0.4188,
+      "named": 0.549,
+      "pronoun": 0.5479,
+      "unattributed": 0.3114
+     },
+     "TheSunAlsoRises": {
+      "all": 0.5525,
+      "named": 0.8894,
+      "pronoun": 0.5636,
+      "unattributed": 0.4203
+     }
+    }
+   }
+  },
+  "validation": {
+   "nearest_name": {
+    "micro": {
+     "all": 0.4113,
+     "named": 0.8121,
+     "pronoun": 0.2266,
+     "unattributed": 0.2967
+    },
+    "macro": 0.4215,
+    "quotes": {
+     "all": 4384,
+     "named": 1112,
+     "pronoun": 1024,
+     "unattributed": 2245
+    },
+    "per_novel": {
+     "ARoomWithAView": {
+      "all": 0.3831,
+      "named": 0.8699,
+      "pronoun": 0.1927,
+      "unattributed": 0.2597
+     },
+     "Persuasion": {
+      "all": 0.457,
+      "named": 0.7264,
+      "pronoun": 0.22,
+      "unattributed": 0.2629
+     },
+     "PrideAndPrejudice": {
+      "all": 0.4126,
+      "named": 0.8073,
+      "pronoun": 0.1895,
+      "unattributed": 0.3171
+     },
+     "WhereAngelsFearToTread": {
+      "all": 0.4335,
+      "named": 0.8039,
+      "pronoun": 0.3192,
+      "unattributed": 0.3466
+     }
+    }
+   },
+   "novelgraph_given_cast": {
+    "micro": {
+     "all": 0.6052,
+     "named": 0.8606,
+     "pronoun": 0.582,
+     "unattributed": 0.4895
+    },
+    "macro": 0.6064,
+    "quotes": {
+     "all": 4384,
+     "named": 1112,
+     "pronoun": 1024,
+     "unattributed": 2245
+    },
+    "per_novel": {
+     "ARoomWithAView": {
+      "all": 0.5802,
+      "named": 0.916,
+      "pronoun": 0.567,
+      "unattributed": 0.4486
+     },
+     "Persuasion": {
+      "all": 0.5676,
+      "named": 0.75,
+      "pronoun": 0.49,
+      "unattributed": 0.3943
+     },
+     "PrideAndPrejudice": {
+      "all": 0.5772,
+      "named": 0.8716,
+      "pronoun": 0.5261,
+      "unattributed": 0.4505
+     },
+     "WhereAngelsFearToTread": {
+      "all": 0.7006,
+      "named": 0.8578,
+      "pronoun": 0.7038,
+      "unattributed": 0.6383
+     }
+    }
+   },
+   "novelgraph_own_cast": {
+    "micro": {
+     "all": 0.5536,
+     "named": 0.7689,
+     "pronoun": 0.5488,
+     "unattributed": 0.4499
+    },
+    "macro": 0.5372,
+    "quotes": {
+     "all": 4384,
+     "named": 1112,
+     "pronoun": 1024,
+     "unattributed": 2245
+    },
+    "per_novel": {
+     "ARoomWithAView": {
+      "all": 0.5012,
+      "named": 0.7886,
+      "pronoun": 0.5084,
+      "unattributed": 0.3823
+     },
+     "Persuasion": {
+      "all": 0.3934,
+      "named": 0.566,
+      "pronoun": 0.4,
+      "unattributed": 0.1829
+     },
+     "PrideAndPrejudice": {
+      "all": 0.6181,
+      "named": 0.8654,
+      "pronoun": 0.585,
+      "unattributed": 0.5071
+     },
+     "WhereAngelsFearToTread": {
+      "all": 0.6361,
+      "named": 0.7892,
+      "pronoun": 0.6192,
+      "unattributed": 0.5852
+     }
+    }
+   }
+  }
+ }
+}
