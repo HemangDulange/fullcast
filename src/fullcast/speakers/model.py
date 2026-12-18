@@ -23,7 +23,7 @@ from fullcast.speakers.windows import (
     plan_windows,
 )  # fmt: skip
 
-BUDGET, LEFT, RIGHT = 512, 200, 80
+BUDGET, LEFT, RIGHT = 512, 160, 80
 
 
 class SpeakerRanker:
@@ -60,11 +60,11 @@ class SpeakerRanker:
         return out
 
     def score(self, ev: Evidence, progress: Callable[[float], None] | None = None) -> list[LineScores]:
-        """Scores for every line. Overlapping windows are resolved by taking the one with most context."""
+        """Scores for every line. A line seen in two windows keeps the scores with most context."""
         names = name_encoder(ev, self.encode)
         best: dict[int, tuple[int, LineScores]] = {}
         streams = build_streams(ev, self.encode, self.vocab)
-        jobs = [(s, w) for s in streams for w in plan_windows(s, BUDGET, LEFT, RIGHT, overlap=True)]
+        jobs = [(s, w) for s in streams for w in plan_windows(s, BUDGET, LEFT, RIGHT, overlap=False)]
         for done, (s, span) in enumerate(jobs):
             w = make_window(ev, s, span, self.vocab, names)
             feats = np.array([ev.features(n, w.candidates) for n in w.lines], dtype=np.float32)

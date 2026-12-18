@@ -54,4 +54,4 @@ def score_novel(gold: GoldNovel, cast: str, ranker: SpeakerRanker, key: str) -> 
 
 def load_ranker() -> tuple[SpeakerRanker, str]:
     folder = model_folder()
-    return SpeakerRanker(folder), digest(folder / "speaker.onnx")
+    return SpeakerRanker(folder, 2), digest(folder / "speaker.onnx")

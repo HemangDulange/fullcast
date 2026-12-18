@@ -16,6 +16,39 @@ from speaker_model import ENCODER, SpeakerModel, make_tokenizer, marker_ids
 from fullcast.speakers.evidence import FEATURES
 
 
+def quantize(full: Path, target: Path) -> None:
+    """8-bit weights for everything, in two ways.
+
+    The output projections of the feed-forward blocks see inputs with extreme outliers. Quantising those
+    inputs with one scale cost 4 points of accuracy, so these layers get block-wise weights instead.
+    """
+    import onnx
+    from onnxruntime.quantization.matmul_nbits_quantizer import (
+        DefaultWeightOnlyQuantConfig,
+        MatMulNBitsQuantizer,
+    )
+
+    model = onnx.load(str(full))
+    weights = {i.name for i in model.graph.initializer}
+    layers = [n.name for n in model.graph.node if n.op_type == "MatMul" and n.input[1] in weights]
+    delicate = [n for n in layers if "mlp/Wo" in n]
+    config = DefaultWeightOnlyQuantConfig(block_size=128, is_symmetric=True, accuracy_level=4, bits=8)
+    q = MatMulNBitsQuantizer(
+        model, nodes_to_exclude=[n for n in layers if n not in delicate], algo_config=config
+    )
+    q.process()
+    half = target.with_suffix(".half.onnx")
+    q.model.save_model_to_file(str(half))
+    quantize_dynamic(
+        str(half),
+        str(target),
+        weight_type=QuantType.QInt8,
+        per_channel=True,
+        op_types_to_quantize=["MatMul", "Gather"],
+    )
+    half.unlink()
+
+
 def main():
     source, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
@@ -35,13 +68,7 @@ def main():
         dynamic_axes={"input_ids": {0: "tokens"}, "opens": {0: "lines"}, "closes": {0: "lines"}, "slots": {0: "people"},
                       "features": {0: "lines", 1: "people"}, "scores": {0: "lines", 1: "people"}, "pair": {0: "lines"}},
     )  # fmt: skip
-    quantize_dynamic(
-        str(full),
-        str(out / "speaker.onnx"),
-        weight_type=QuantType.QInt8,
-        per_channel=True,
-        op_types_to_quantize=["MatMul", "Gather"],
-    )
+    quantize(full, out / "speaker.onnx")
     tok.backend_tokenizer.save(str(out / "tokenizer.json"))
     (out / "speaker.json").write_text(
         json.dumps({"encoder": ENCODER, "features": list(FEATURES), "checkpoint": source.name}, indent=1)
