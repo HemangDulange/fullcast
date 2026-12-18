@@ -66,8 +66,6 @@ def main():
     ap.add_argument(
         "--start-from", type=Path, help="weights of an earlier run to continue from with a fresh schedule"
     )
-    ap.add_argument(
-    )
     a = ap.parse_args()
     started = time.time()
     a.out.mkdir(parents=True, exist_ok=True)
