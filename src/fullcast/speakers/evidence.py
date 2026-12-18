@@ -188,6 +188,9 @@ _NOUN_TAG = re.compile(
     rf"^[\s\"”’',.!?—-]*(?:(?P<v1>[a-z]+)\s+{_NOUN.format(1)}|{_NOUN.format(2)}\s+(?:\w+ly\s+)?(?P<v2>[a-z]+))",
     re.I,
 )
+_LEAD_PRONOUN = re.compile(
+    r"\b(he|she)\s+(?:\w+ly\s+)?([a-z]+)(?:\s+(?:to|at)\s+[\w\s’'.]{1,30})?(?:,[^,]{1,40})?\s*[,:—-]+$", re.I
+)
 _SIR = re.compile(
     r"(?:^|[,;.!?—-])\s*(?:(?:my\s+)?(?:dear|good)\s+)?(?:sir|mister|father|papa)(?=\s*(?:[,;.!?—-]|$))", re.I
 )
@@ -339,7 +342,7 @@ class Evidence:
                 return (m.group("d1") or m.group("d2")).lower(), noun, _NOUN_GENDER.get(noun, "")
         return "", "", ""
 
-    def relative(self, n: int) -> int | None:
+    def relative(self, n: int, owner: bool = False) -> int | None:
         """Who "her father" or "his wife" is, when the surname settles it: Elizabeth Bennet -> Mr. Bennet."""
         owner_word, noun, gender = self.noun_tag(n)
         if owner_word not in ("his", "her") or noun not in (
@@ -354,8 +357,7 @@ class Evidence:
         owner_gender = "M" if owner_word == "his" else "F"
         i = bisect.bisect_left(self._m_starts, self.lines[n].parts[-1].end) - 1
         for m in reversed(self.mentions[max(0, i - 25) : i + 1]):
-            owner = self.people[m.person]
-            if owner.gender != owner_gender:
+            if self.people[m.person].gender != owner_gender:
                 continue
             surname = self._surnames.get(m.person, "")
             fits = [
@@ -363,7 +365,7 @@ class Evidence:
                 if p.id != m.person and p.gender == gender and surname and self._surnames.get(p.id) == surname
                 and (("mrs" in self._titles[p.id]) if gender == "F" else bool(self._titles[p.id] & {"mr", "sir", "lord"}))
             ]  # fmt: skip
-            return fits[0] if len(fits) == 1 else None
+            return (m.person if owner else fits[0]) if len(fits) == 1 else None
         return None
 
     def addressed(self, n: int) -> str:
@@ -384,12 +386,48 @@ class Evidence:
         votes.discard("")
         return votes.pop() if len(votes) == 1 else ""
 
+    def lead_gender(self, n: int) -> str:
+        """Gender of a pronoun that leads into a line: "on seeing whom, she said to the girls, ..."."""
+        sentence = self._lead(n)
+        found = _LEAD_PRONOUN.search(self.text[sentence.start : sentence.end]) if sentence else None
+        if not found or (found.group(2) or "said").lower() not in SPEECH_VERBS:
+            return ""
+        return "M" if found.group(1).lower() == "he" else "F"
+
+    def answered_by_relative(self, n: int) -> int | None:
+        """ "What do you mean?" - "My dear," replied her husband: the first line is the wife's."""
+        if n + 1 >= len(self.lines) or self.lines[n + 1].chapter != self.lines[n].chapter:
+            return None
+        if self.lines[n + 1].first_paragraph - self.lines[n].last_paragraph not in (1, 2):
+            return None
+        return self.relative(n + 1, owner=True)
+
     def lead_subject(self, n: int) -> int | None:
         """The subject of a sentence that leads into a line: "Irma lifted a serious face, and said: ..."
 
         The sentence may stand in the same paragraph or be the end of the one before. It must contain a
         speech verb, and a sentence whose subject is a pronoun tells nothing here.
         """
+        sentence = self._lead(n)
+        if sentence is None:
+            return None
+        text = self.text[sentence.start : sentence.end]
+        words = [w.lower() for w in _WORDS.findall(text)]
+        if not any(w in SPEECH_VERBS for w in words[-9:]):
+            return None
+        named = self.between(sentence.start, sentence.end, narrated=True)
+        # "met by Lydia, who, flying to her, cried": the person before the last "who" is the subject.
+        who = [m.start() + sentence.start for m in re.finditer(r",\s+who\b", text)]
+        if who:
+            near = [m for m in named if 0 <= who[-1] - m.end <= 2]
+            if near:
+                return near[-1].person
+        if words[0] in ("he", "she", "they", "i", "it"):
+            return None
+        return named[0].person if named else None
+
+    def _lead(self, n: int) -> Span | None:
+        """The last sentence before a line, in its own paragraph or the one before, if it leads into it."""
         line = self.lines[n]
         if line.before:
             a, b = line.before.start, line.before.end
@@ -406,13 +444,7 @@ class Evidence:
             return None
         cut = [m.end() for m in re.finditer(r"(?<!Mr)(?<!Mrs)(?<!Dr)(?<!St)[.!?]\s+(?=[A-Z])", text)]
         start = cut[-1] if cut else 0
-        words = [w.lower() for w in _WORDS.findall(text[start:])]
-        if not any(w in SPEECH_VERBS for w in words[-9:]) or (
-            words and words[0] in ("he", "she", "they", "i", "it")
-        ):
-            return None
-        named = self.between(a + start, a + len(text), narrated=True)
-        return named[0].person if named else None
+        return Span(a + start, a + len(text)) if len(text) - start > 3 else None
 
     def _gap(self, a: int, b: int) -> int:
         return len(_WORDS.findall(self.text[a:b]))

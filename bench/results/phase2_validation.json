@@ -49,12 +49,12 @@
  },
  "given_cast_with_conversation": {
   "micro": {
-   "all": 0.7534,
-   "named": 0.9191,
-   "pronoun": 0.667,
-   "unattributed": 0.7109
+   "all": 0.7578,
+   "named": 0.92,
+   "pronoun": 0.6768,
+   "unattributed": 0.7145
   },
-  "macro": 0.7645,
+  "macro": 0.7713,
   "quotes": {
    "all": 4384,
    "named": 1112,
@@ -63,39 +63,39 @@
   },
   "per_novel": {
    "ARoomWithAView": {
-    "all": 0.7007,
+    "all": 0.7026,
     "named": 0.9675,
-    "pronoun": 0.6034,
-    "unattributed": 0.6298
+    "pronoun": 0.6089,
+    "unattributed": 0.6309
    },
    "Persuasion": {
-    "all": 0.7746,
+    "all": 0.793,
     "named": 0.8443,
-    "pronoun": 0.59,
-    "unattributed": 0.8
+    "pronoun": 0.66,
+    "unattributed": 0.8114
    },
    "PrideAndPrejudice": {
-    "all": 0.7543,
+    "all": 0.7551,
     "named": 0.9266,
     "pronoun": 0.6569,
-    "unattributed": 0.7127
+    "unattributed": 0.7143
    },
    "WhereAngelsFearToTread": {
-    "all": 0.8286,
-    "named": 0.8971,
-    "pronoun": 0.7962,
-    "unattributed": 0.8182
+    "all": 0.8347,
+    "named": 0.902,
+    "pronoun": 0.8,
+    "unattributed": 0.8258
    }
   }
  },
  "found_cast_ranker_only": {
   "micro": {
-   "all": 0.6218,
-   "named": 0.9146,
-   "pronoun": 0.5557,
-   "unattributed": 0.5073
+   "all": 0.62,
+   "named": 0.902,
+   "pronoun": 0.5625,
+   "unattributed": 0.5069
   },
-  "macro": 0.6312,
+  "macro": 0.63,
   "quotes": {
    "all": 4384,
    "named": 1112,
@@ -104,10 +104,10 @@
   },
   "per_novel": {
    "ARoomWithAView": {
-    "all": 0.5942,
-    "named": 0.9621,
-    "pronoun": 0.4888,
-    "unattributed": 0.4862
+    "all": 0.5894,
+    "named": 0.9241,
+    "pronoun": 0.5084,
+    "unattributed": 0.4851
    },
    "Persuasion": {
     "all": 0.6578,
@@ -131,12 +131,12 @@
  },
  "found_cast_with_conversation": {
   "micro": {
-   "all": 0.7379,
-   "named": 0.9137,
-   "pronoun": 0.6416,
-   "unattributed": 0.6953
+   "all": 0.7359,
+   "named": 0.902,
+   "pronoun": 0.6514,
+   "unattributed": 0.6927
   },
-  "macro": 0.7539,
+  "macro": 0.7533,
   "quotes": {
    "all": 4384,
    "named": 1112,
@@ -145,47 +145,47 @@
   },
   "per_novel": {
    "ARoomWithAView": {
-    "all": 0.6763,
-    "named": 0.9593,
-    "pronoun": 0.5335,
-    "unattributed": 0.6177
+    "all": 0.6689,
+    "named": 0.9214,
+    "pronoun": 0.5447,
+    "unattributed": 0.6155
    },
    "Persuasion": {
-    "all": 0.7848,
+    "all": 0.7889,
     "named": 0.8774,
-    "pronoun": 0.6,
-    "unattributed": 0.7829
+    "pronoun": 0.63,
+    "unattributed": 0.7771
    },
    "PrideAndPrejudice": {
-    "all": 0.737,
+    "all": 0.7378,
     "named": 0.9052,
-    "pronoun": 0.6601,
-    "unattributed": 0.6876
+    "pronoun": 0.6699,
+    "unattributed": 0.6845
    },
    "WhereAngelsFearToTread": {
     "all": 0.8175,
-    "named": 0.8824,
+    "named": 0.8873,
     "pronoun": 0.7846,
-    "unattributed": 0.8087
+    "unattributed": 0.8068
    }
   }
  },
  "leave_one_novel_out": {
   "ARoomWithAView": {
-   "accuracy": 0.7013,
-   "ece": 0.0604
+   "accuracy": 0.7032,
+   "ece": 0.0642
   },
   "Persuasion": {
-   "accuracy": 0.7787,
-   "ece": 0.0358
+   "accuracy": 0.7971,
+   "ece": 0.05
   },
   "PrideAndPrejudice": {
-   "accuracy": 0.7496,
-   "ece": 0.0185
+   "accuracy": 0.7528,
+   "ece": 0.0274
   },
   "WhereAngelsFearToTread": {
-   "accuracy": 0.8276,
-   "ece": 0.0592
+   "accuracy": 0.8296,
+   "ece": 0.0536
   }
  }
 }

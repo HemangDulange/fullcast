@@ -29,7 +29,8 @@ BUDGET, LEFT, RIGHT = 512, 160, 80
 def clues(ev: Evidence, n: int, people: list[int], rows: list[list[float]]) -> list[list[float]]:
     """The direct evidence the conversation step weighs itself, one row per candidate, in CLUES order."""
     lead = ev.lead_subject(n)
-    noun = ev.noun_tag(n)[2]
+    noun = ev.noun_tag(n)[2] or ev.lead_gender(n)
+    asked = ev.answered_by_relative(n)
     relative = ev.relative(n)
     to = ev.spoken_to_gender(n)
     columns = [FEATURES.index(c) for c in CLUES if c in FEATURES]
@@ -38,7 +39,7 @@ def clues(ev: Evidence, n: int, people: list[int], rows: list[list[float]]) -> l
         g = ev.people[p].gender
         fits = [float(w != "" and g == w) for w in (noun, to)]
         clashes = [float(w != "" and g not in (w, "U")) for w in (noun, to)]
-        extra = [p == lead, fits[0], clashes[0], p == relative, fits[1], clashes[1]]
+        extra = [p == lead, fits[0], clashes[0], p == relative, fits[1], clashes[1], p == asked]
         out.append([*(row[c] for c in columns), *map(float, extra)])
     return out
 

@@ -19,7 +19,7 @@ Array = NDArray[np.float64]
 # the validation novels, more than the ranker alone manages on such lines.
 CLUES = (
     "tag_verb_known", "tag_after", "tag_before", "lead_in", "tag_pronoun_clashes", "tag_is_i", "called_in_line",
-    "called_in_previous", "lead_subject", "noun_fits", "noun_clashes", "relative", "spoken_to_fits", "spoken_to_clashes",
+    "called_in_previous", "lead_subject", "noun_fits", "noun_clashes", "relative", "spoken_to_fits", "spoken_to_clashes", "answered_by_relative",
 )  # fmt: skip
 KEEP = 8  # speakers kept per line; the rest have almost no probability
 

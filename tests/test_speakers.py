@@ -81,6 +81,14 @@ def test_family_words_and_forms_of_address():
     )
 
 
+def test_sentences_that_lead_into_a_line():
+    ev = evidence(
+        "Mr. Gray was met by Ann, who, running to him, cried,\n\n“One!”\n\nTom came in. Seeing Ann, he said to her,\n\n“Two.”"
+    )
+    assert ev.lead_subject(0) == 1
+    assert (ev.lead_gender(0), ev.lead_gender(1)) == ("", "M")
+
+
 def test_candidates_put_people_named_nearby_first():
     filler = "The rain went on and on over the fields that day. " * 30
     ev = evidence(f"Mr. Gray had long gone.\n\n{filler}\n\nAnn looked at Tom.\n\n“Well?”")
