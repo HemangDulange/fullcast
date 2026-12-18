@@ -15,6 +15,9 @@ dependencies = ["numpy>=1.26"]
 [project.optional-dependencies]
 dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.8", "mypy>=1.11"]
 
+speakers = ["onnxruntime>=1.20", "tokenizers>=0.20"]
+training = ["torch", "transformers>=4.48", "onnx", "onnxruntime>=1.20", "scikit-learn", "psutil", "pandas", "pyarrow"]
+
 [project.scripts]
 fullcast = "fullcast.cli:main"
 
