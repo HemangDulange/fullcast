@@ -1,6 +1,8 @@
 """The one look at the test novels: trained speaker model against both baselines.
 
-usage: python bench/phase2_final.py
+usage: python bench/phase2_final.py [--rehearse]
+
+--rehearse runs the same code on the validation novels and only prints, to find bugs before the one look.
 
 Everything (model, conversation weights, confidence curve) must be final and committed before this runs.
 It refuses to run a second time for the same or another model unless the result file is removed by hand.
@@ -53,10 +55,14 @@ def one_voice(s: Scored, per_line: list[int | None]) -> list[int | None]:
 
 
 def main() -> int:
-    if OUT.exists():
+    rehearse = "--rehearse" in sys.argv
+    if OUT.exists() and not rehearse:
         print("The test novels have been scored already; see", OUT)
         return 1
-    golds = [load_novel(n, "final-test") for n in novels("test")]
+    if rehearse:
+        golds = [load_novel(n, "tuning") for n in novels("validation")]
+    else:
+        golds = [load_novel(n, "final-test") for n in novels("test")]
     ranker, key = load_ranker()
     given = [score_novel(g, "given", ranker, key) for g in golds]
     found = [score_novel(g, "found", ranker, key) for g in golds]
@@ -92,6 +98,7 @@ def main() -> int:
     result: dict[str, object] = {
         "date": time.strftime("%Y-%m-%d"), "model_sha256": key, "chain_sha256": digest(ROOT / "src/fullcast/speakers/chain.json"),
         "model_megabytes": round((model_folder() / "speaker.onnx").stat().st_size / 1e6), "methods": {}, "gains": {},
+        "quotes_per_novel": {g.name: sum(q.speaker is not None for q in g.quotes) for g in golds},
     }  # fmt: skip
     for method, preds in answered.items():
         s = summarise({g.name: tally(g, preds[g.name]) for g in golds})
@@ -121,7 +128,10 @@ def main() -> int:
             **reliability(conf, right),
             "accuracy_after_checking_least_sure": review_curve(conf, right),
         }  # type: ignore[index]
-    OUT.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    if rehearse:
+        print(json.dumps(result["confidence"])[:1500])
+    else:
+        OUT.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     for m, s in result["methods"].items():  # type: ignore[attr-defined]
         print(m, s["micro"], s["interval95"]["all"])
     print(result["gains"])

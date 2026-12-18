@@ -72,7 +72,119 @@ def render() -> str:
     t = r["speakers"]["test"]
     for novel in t["nearest_name"]["per_novel"]:
         out.append(f"| {novel} | " + " | ".join(pct(t[k]["per_novel"][novel]["all"]) for k in NAMES) + " |")
+    out += ["", *speakers()]
     return "\n".join(out) + "\n"
+
+
+def ci(pair: list[float]) -> str:
+    return f"{100 * pair[0]:.1f} to {100 * pair[1]:.1f}%"
+
+
+def speakers() -> list[str]:
+    """Phase 2: the trained speaker model on the untouched test novels."""
+    path = ROOT / "bench/results/phase2_test.json"
+    if not path.exists():
+        return []
+    r = json.loads(path.read_text(encoding="utf-8"))
+    val = json.loads((ROOT / "bench/results/phase2_validation.json").read_text(encoding="utf-8"))
+    mem = json.loads((ROOT / "bench/results/attribution_memory.json").read_text(encoding="utf-8"))
+    label = {
+        "fullcast_given_cast": "**Fullcast, given the annotated cast**", "novelgraph_given_cast": NAMES["novelgraph_given_cast"],
+        "nearest_name": NAMES["nearest_name"] + ", given the annotated cast", "fullcast_own_cast": "**Fullcast, finding its own cast**",
+        "fullcast_own_cast_one_voice": "Fullcast, own cast, split characters counted as wrong", "novelgraph_own_cast": NAMES["novelgraph_own_cast"],
+        "fullcast_given_cast_ranker_only": "Fullcast without the conversation step",
+    }  # fmt: skip
+    m = r["methods"]
+    out = [
+        "## Trained speaker model (phase 2)",
+        "",
+        f"Scored once, on {r['date']}, on the 8 test novels, after the model and all settings were fixed. Intervals are 95%, from resampling novels and then quotes.",
+        "",
+    ]
+    out += [
+        "| Method | All | 95% interval | Named | Pronoun | Unattributed | Mean over novels |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for k, name in label.items():
+        a = m[k]["micro"]
+        out.append(
+            f"| {name} | {pct(a['all'])} | {ci(m[k]['interval95']['all'])} | {pct(a['named'])} | {pct(a['pronoun'])} | {pct(a['unattributed'])} | {pct(m[k]['macro'])} |"
+        )
+    out += [
+        "",
+        "Gain over the baselines, in percentage points, measured on the same quotes:",
+        "",
+        "| Comparison | Gain | 95% interval |",
+        "|---|---|---|",
+    ]
+    for k, g in r["gains"].items():
+        a, b = k.split(" - ")
+        out.append(
+            f"| {label[a].replace('*', '')} over {label[b]} | {100 * g['gain']:+.1f} | {100 * g['interval95'][0]:+.1f} to {100 * g['interval95'][1]:+.1f} |"
+        )
+    out += [
+        "",
+        "### Each test novel",
+        "",
+        "| Novel | Quotes | Fullcast, given cast | Named | Pronoun | Unattributed | Fullcast, own cast | NovelGraph, given cast |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    base = json.loads((ROOT / "bench/results/phase1.json").read_text(encoding="utf-8"))
+    for n, v in m["fullcast_given_cast"]["per_novel"].items():
+        out.append(
+            f"| {n} | {r['quotes_per_novel'][n]} | {pct(v['all'])} | {pct(v['named'])} | {pct(v['pronoun'])} | {pct(v['unattributed'])} | {pct(m['fullcast_own_cast']['per_novel'][n]['all'])} | {pct(base['speakers']['test']['novelgraph_given_cast']['per_novel'][n]['all'])} |"
+        )
+    c = r["confidence"]
+    out += [
+        "",
+        "### How accurate the confidence scores are",
+        "",
+        "On the test novels. Calibration error is the average gap between the stated confidence and the share that was right; 0 is perfect.",
+        "",
+        "| Cast | Calibration error | Brier score |",
+        "|---|---|---|",
+    ]
+    out += [
+        f"| {'annotated' if k == 'given_cast' else 'found by Fullcast'} | {100 * v['ece']:.1f} points | {v['brier']:.3f} |"
+        for k, v in c.items()
+    ]
+    out += [
+        "",
+        "| Stated confidence (own cast) | Lines | Average stated | Actually right |",
+        "|---|---|---|---|",
+    ]
+    out += [
+        f"| {100 * b['from']:.0f} to {100 * b['to']:.0f}% | {b['lines']} | {pct(b['confidence'])} | {pct(b['accuracy'])} |"
+        for b in c["own_cast"]["bins"]
+    ]
+    left = c["own_cast"]["accuracy_after_checking_least_sure"]
+    out += [
+        "",
+        "Accuracy of the remaining lines when a person checks the least sure ones first (own cast): "
+        + ", ".join(f"{pct(v)} after checking {k}" for k, v in left.items())
+        + ".",
+        "",
+    ]
+    v1, v2 = val["given_cast_ranker_only"]["micro"], val["given_cast_with_conversation"]["micro"]
+    out += [
+        "### Validation novels, used for tuning",
+        "",
+        f"With the annotated cast: {pct(v1['all'])} for the ranker alone and {pct(v2['all'])} with the conversation step. These numbers are optimistic because settings were chosen on them.",
+        "",
+    ]
+    out += [
+        "### Memory and speed",
+        "",
+        f"Whole books in a fresh process, finding their own cast, on {mem['machine']} without a GPU. The target laptop was not available to measure.",
+        "",
+        "| Book | Words | Lines | Peak memory | Time |",
+        "|---|---|---|---|---|",
+    ]
+    out += [
+        f"| {n} | {b['words']} | {b['lines']} | {b['peak_mb']} MB | {b['seconds'] / 60:.1f} min |"
+        for n, b in mem["books"].items()
+    ]
+    return out
 
 
 if __name__ == "__main__":

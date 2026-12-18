@@ -54,3 +54,4 @@ Share of annotated quotes given the right speaker. Quotes by a group or an unkno
 | TheManWhoWasThursday | 55.6% | 72.6% | 44.9% |
 | TheSignOfTheFour | 34.2% | 53.0% | 58.4% |
 | WinnieThePooh | 54.8% | 71.2% | 35.6% |
+

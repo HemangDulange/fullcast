@@ -16,3 +16,11 @@ def test_problems_are_explained_without_a_traceback(tmp_path, capsys):
     assert main(["import", str(tmp_path / "missing.txt")]) == 1
     err = capsys.readouterr().err
     assert "valid EPUB" in err and "no file" in err
+
+
+def test_speakers_explains_a_missing_model(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("FULLCAST_MODELS", str(tmp_path))
+    f = tmp_path / "b.txt"
+    f.write_text("“Yes,” said Tom Reed.", encoding="utf-8")
+    assert main(["speakers", str(f)]) == 1
+    assert "model is missing" in capsys.readouterr().err
