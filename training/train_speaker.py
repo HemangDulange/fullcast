@@ -67,7 +67,6 @@ def main():
         "--start-from", type=Path, help="weights of an earlier run to continue from with a fresh schedule"
     )
     ap.add_argument(
-        "--start-from", type=Path, help="weights of an earlier run to continue from with a fresh schedule"
     )
     a = ap.parse_args()
     started = time.time()
@@ -81,8 +80,6 @@ def main():
         [{"params": body, "lr": a.lr}, {"params": head, "lr": a.lr * 10}], weight_decay=0.01, foreach=False
     )
     ckpt, step, epoch, at = a.out / "last", 0, 0, 0
-    if a.start_from:
-        checkpoint.load_weights(a.start_from, model)
     if a.start_from:
         checkpoint.load_weights(a.start_from, model)
     if saved := checkpoint.load(ckpt, model, opt):
