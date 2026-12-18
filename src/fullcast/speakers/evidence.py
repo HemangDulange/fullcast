@@ -11,7 +11,7 @@ import math
 import re
 from dataclasses import dataclass, field
 
-from fullcast.speakers.names import Mention, Person, expand_aliases, find_mentions
+from fullcast.speakers.names import Mention, Person, expand_aliases, find_mentions, parse
 from fullcast.text.model import Paragraph, Span
 
 SPEECH_VERBS = frozenset(
@@ -176,6 +176,26 @@ _VOCATIVE_BEFORE = re.compile(
     r"(?:^|[,;—!?.-]\s*|\b(?:dear|my|oh|ah|o|yes|no|well|but|and|now|come|poor|old)[,]?\s+)$", re.I
 )
 
+_MEN = "father husband brother son uncle nephew grandfather papa man gentleman boy fellow lad king priest vicar doctor"
+_WOMEN = "mother wife sister daughter aunt niece grandmother mamma woman lady girl lass queen nurse housekeeper maid"
+_NOUN_GENDER = {**dict.fromkeys(_MEN.split(), "M"), **dict.fromkeys(_WOMEN.split(), "F")}
+_NOUN = (
+    r"(?P<d{0}>his|her|the|their|my|a)\s+(?:[a-z]+\s+){{0,2}}?(?P<n{0}>"
+    + "|".join(_NOUN_GENDER)
+    + r")(?![\w-])"
+)
+_NOUN_TAG = re.compile(
+    rf"^[\s\"”’',.!?—-]*(?:(?P<v1>[a-z]+)\s+{_NOUN.format(1)}|{_NOUN.format(2)}\s+(?:\w+ly\s+)?(?P<v2>[a-z]+))",
+    re.I,
+)
+_SIR = re.compile(
+    r"(?:^|[,;.!?—-])\s*(?:(?:my\s+)?(?:dear|good)\s+)?(?:sir|mister|father|papa)(?=\s*(?:[,;.!?—-]|$))", re.I
+)
+_MADAM = re.compile(
+    r"(?:^|[,;.!?—-])\s*(?:(?:my\s+)?(?:dear|good)\s+)?(?:madam|ma’am|ma'am|miss|mother|mamma)(?=\s*(?:[,;.!?—-]|$))",
+    re.I,
+)
+
 FEATURES = (
     "tag_after", "tag_before", "tag_verb_known", "tag_pronoun_fits", "tag_pronoun_clashes", "tag_is_i",
     "narration_before", "narration_after", "only_one_in_narration", "first_in_narration", "in_line",
@@ -218,6 +238,8 @@ class Evidence:
         self.counts: dict[int, int] = {}
         for m in self.mentions:
             self.counts[m.person] = self.counts.get(m.person, 0) + 1
+        self._surnames = {p.id: parse(p.name).surname for p in people}
+        self._titles = {p.id: {t for a in (p.name, *p.aliases) for t in parse(a).titles} for p in people}
         self.lines = self._make_lines(lines)
         self.tags = [self._tag(line) for line in self.lines]
         self.called = [self._called(line) for line in self.lines]
@@ -304,6 +326,63 @@ class Evidence:
         if p and p.start() <= 12 and not backwards:
             return None, p.group(1), False
         return None
+
+    def noun_tag(self, n: int) -> tuple[str, str, str]:
+        """A tag with a noun in place of a name: ("her", "father", "M") for "cried her father"."""
+        line = self.lines[n]
+        if self.tags[n][0] is not None:
+            return "", "", ""
+        for seg in [*line.inside, *([line.after] if line.after else [])]:
+            m = _NOUN_TAG.match(self.text[seg.start : seg.start + 90])
+            if m and (m.group("v1") or m.group("v2")).lower() in SPEECH_VERBS:
+                noun = (m.group("n1") or m.group("n2")).lower()
+                return (m.group("d1") or m.group("d2")).lower(), noun, _NOUN_GENDER.get(noun, "")
+        return "", "", ""
+
+    def relative(self, n: int) -> int | None:
+        """Who "her father" or "his wife" is, when the surname settles it: Elizabeth Bennet -> Mr. Bennet."""
+        owner_word, noun, gender = self.noun_tag(n)
+        if owner_word not in ("his", "her") or noun not in (
+            "father",
+            "mother",
+            "husband",
+            "wife",
+            "papa",
+            "mamma",
+        ):
+            return None
+        owner_gender = "M" if owner_word == "his" else "F"
+        i = bisect.bisect_left(self._m_starts, self.lines[n].parts[-1].end) - 1
+        for m in reversed(self.mentions[max(0, i - 25) : i + 1]):
+            owner = self.people[m.person]
+            if owner.gender != owner_gender:
+                continue
+            surname = self._surnames.get(m.person, "")
+            fits = [
+                p.id for p in self.people.values()
+                if p.id != m.person and p.gender == gender and surname and self._surnames.get(p.id) == surname
+                and (("mrs" in self._titles[p.id]) if gender == "F" else bool(self._titles[p.id] & {"mr", "sir", "lord"}))
+            ]  # fmt: skip
+            return fits[0] if len(fits) == 1 else None
+        return None
+
+    def addressed(self, n: int) -> str:
+        """Gender of the person a line is spoken to, if it says "sir" or "madam" (M, F or nothing)."""
+        said = " ".join(s.of(self.text) for s in self.lines[n].parts)
+        sir, madam = bool(_SIR.search(said)), bool(_MADAM.search(said))
+        return "M" if sir and not madam else "F" if madam and not sir else ""
+
+    def spoken_to_gender(self, n: int) -> str:
+        """Gender the neighbouring lines give this line's speaker: the one before or after says "Sir"."""
+        line = self.lines[n]
+        votes = set()
+        for k, gap in ((n - 1, line.first_paragraph), (n + 1, line.last_paragraph)):
+            if 0 <= k < len(self.lines) and self.lines[k].chapter == line.chapter:
+                other = self.lines[k]
+                if 0 < abs(gap - (other.last_paragraph if k < n else other.first_paragraph)) <= 2:
+                    votes.add(self.addressed(k))
+        votes.discard("")
+        return votes.pop() if len(votes) == 1 else ""
 
     def lead_subject(self, n: int) -> int | None:
         """The subject of a sentence that leads into a line: "Irma lifted a serious face, and said: ..."

@@ -29,8 +29,18 @@ BUDGET, LEFT, RIGHT = 512, 160, 80
 def clues(ev: Evidence, n: int, people: list[int], rows: list[list[float]]) -> list[list[float]]:
     """The direct evidence the conversation step weighs itself, one row per candidate, in CLUES order."""
     lead = ev.lead_subject(n)
-    columns = [FEATURES.index(c) for c in CLUES[:-1]]
-    return [[*(row[c] for c in columns), float(p == lead)] for p, row in zip(people, rows, strict=True)]
+    noun = ev.noun_tag(n)[2]
+    relative = ev.relative(n)
+    to = ev.spoken_to_gender(n)
+    columns = [FEATURES.index(c) for c in CLUES if c in FEATURES]
+    out = []
+    for p, row in zip(people, rows, strict=True):
+        g = ev.people[p].gender
+        fits = [float(w != "" and g == w) for w in (noun, to)]
+        clashes = [float(w != "" and g not in (w, "U")) for w in (noun, to)]
+        extra = [p == lead, fits[0], clashes[0], p == relative, fits[1], clashes[1]]
+        out.append([*(row[c] for c in columns), *map(float, extra)])
+    return out
 
 
 class SpeakerRanker:
@@ -44,7 +54,10 @@ class SpeakerRanker:
         self.tok = Tokenizer.from_file(str(folder / "tokenizer.json"))
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = threads
-        opts.enable_cpu_mem_arena = False  # give memory back between windows
+        # Windows differ in size. Reusing one arena and shrinking it after each run keeps the peak lowest.
+        opts.enable_mem_pattern = False
+        self.run_options = ort.RunOptions()
+        self.run_options.add_run_config_entry("memory.enable_memory_arena_shrinkage", "cpu:0")
         self.session = ort.InferenceSession(
             str(folder / "speaker.onnx"), opts, providers=["CPUExecutionProvider"]
         )
@@ -69,7 +82,6 @@ class SpeakerRanker:
     def score(self, ev: Evidence, progress: Callable[[float], None] | None = None) -> list[LineScores]:
         """Scores for every line. A line seen in two windows keeps the scores with most context."""
         names = name_encoder(ev, self.encode)
-        [FEATURES.index(c) for c in CLUES]
         best: dict[int, tuple[int, LineScores]] = {}
         streams = build_streams(ev, self.encode, self.vocab)
         jobs = [(s, w) for s in streams for w in plan_windows(s, BUDGET, LEFT, RIGHT, overlap=False)]
@@ -87,6 +99,7 @@ class SpeakerRanker:
                     "slots": np.array(w.slots, dtype=np.int64),
                     "features": feats,
                 },
+                self.run_options,
             )
             scores = scores - np.logaddexp.reduce(scores, axis=1, keepdims=True)
             for i, n in enumerate(w.lines):

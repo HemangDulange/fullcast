@@ -9,7 +9,7 @@ from hypothesis import strategies as st
 
 from fullcast.speakers.attribute import decide
 from fullcast.speakers.characters import Reader, _join, discover, find_characters, first_person
-from fullcast.speakers.decode import ChainWeights, LineScores, decode, marginals
+from fullcast.speakers.decode import CLUES, ChainWeights, LineScores, decode, marginals
 from fullcast.speakers.evidence import FEATURES, Evidence
 from fullcast.speakers.names import Person
 from fullcast.speakers.windows import LONG_LINE, Vocab, build_streams, make_window, name_encoder, plan_windows
@@ -58,6 +58,27 @@ def test_subject_of_the_sentence_that_leads_into_a_line():
         "She looked at Tom and said, “Three.”\n\nAnn walked away.\n\n“Four.”"
     )
     assert [ev.lead_subject(n) for n in range(4)] == [1, 0, None, None]
+
+
+def test_family_words_and_forms_of_address():
+    family = [
+        Person(0, "Mr. Reed", [], "M"),
+        Person(1, "Mrs. Reed", [], "F"),
+        Person(2, "Ann Reed", ["Ann"], "F"),
+        Person(3, "Tom Gray", ["Tom"], "M"),
+    ]
+    ev = evidence(
+        "Ann stood still.\n\n“Come here,” cried her father.\n\n“Yes, Sir.”\n\n“Well,” the old gentleman added, “go.”\n\n"
+        "Mrs. Reed sighed.\n\n“My dear,” replied her husband, “no.”\n\n“Why?” said Tom.",
+        family,
+    )
+    assert [ev.relative(n) for n in range(5)] == [0, None, None, 0, None]
+    assert [ev.noun_tag(n)[2] for n in range(5)] == ["M", "", "M", "M", ""]
+    assert (
+        ev.addressed(1) == "M"
+        and ev.spoken_to_gender(0) == ev.spoken_to_gender(2) == "M"
+        and ev.spoken_to_gender(1) == ""
+    )
 
 
 def test_candidates_put_people_named_nearby_first():
@@ -230,6 +251,8 @@ def test_father_and_son_named_side_by_side_stay_apart():
 
 
 def test_direct_clues_are_weighed_with_the_ranker():
-    line = LineScores([0, 1], [-0.5, -0.9], 0, 0, 99, clues=[[0.0] * 9, [1.0] + [0.0] * 8])
+    line = LineScores(
+        [0, 1], [-0.5, -0.9], 0, 0, 99, clues=[[0.0] * len(CLUES), [1.0] + [0.0] * (len(CLUES) - 1)]
+    )
     assert decode([line], ChainWeights())[0].speaker == 0
-    assert decode([line], ChainWeights(clue=[3.0] + [0.0] * 8))[0].speaker == 1
+    assert decode([line], ChainWeights(clue=[3.0] + [0.0] * (len(CLUES) - 1)))[0].speaker == 1
