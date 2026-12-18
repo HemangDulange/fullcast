@@ -29,3 +29,4 @@ One line each, newest at the bottom of its phase.
 - **Third training pass with renamed characters** - the ranker was overconfident on new books; it is kept only if validation improves.
 - **The final benchmark refuses to run twice** - a rehearsal mode on validation novels is used to find bugs first.
 - **Two scores for a cast found in the text** - one accepts a character found as two people, the stricter one does not, because in an audiobook that character would change voice.
+- **tokenizers is held below version 1** - 1.0 removed calls the speaker model uses; the fresh-clone check caught it.
