@@ -20,6 +20,7 @@ from torch.nn import functional as F
 
 from fullcast.data.pdnc import load_novel
 from fullcast.data.split import novels
+from fullcast.eval.lines import label_lines
 from fullcast.speakers.evidence import Evidence
 from fullcast.speakers.windows import build_streams, make_window, name_encoder, plan_windows
 
@@ -28,8 +29,9 @@ def prepare(names, purpose, encode, vocab):
     books = []
     for n in names:
         g = load_novel(n, purpose)
-        ev = Evidence(g.text, g.book().paragraphs, [q.parts for q in g.quotes], g.people())
-        books.append((g, ev, build_streams(ev, encode, vocab), name_encoder(ev, encode)))
+        lab = label_lines(g)
+        ev = Evidence(g.text, lab.book.paragraphs, lab.parts, g.people())
+        books.append((lab.speakers, ev, build_streams(ev, encode, vocab), name_encoder(ev, encode)))
     return books
 
 
@@ -107,7 +109,7 @@ def main():
 
                 w = make_window(ev, s, span, vocab, names, order)
                 slot = {p: i for i, p in enumerate(w.candidates)}
-                y = torch.tensor([slot.get(gold.quotes[n].speaker, -100) for n in w.lines])
+                y = torch.tensor([slot.get(gold[n], -100) for n in w.lines])
                 feats = torch.tensor([ev.features(n, w.candidates) for n in w.lines])
                 if wrng.random() < 0.15:  # learn to read the text even when a hand-made clue is missing
                     feats = feats * (torch.rand(feats.shape[-1]) > 0.5)
@@ -121,7 +123,7 @@ def main():
                     )
                 scores, pair = scores.float(), pair.float()
                 loss = F.cross_entropy(scores, y, ignore_index=-100, reduction="sum") / 8
-                spk = [gold.quotes[n].speaker for n in w.lines]
+                spk = [gold[n] for n in w.lines]
                 for back in (1, 2):
                     known = [
                         j for j in range(back, len(spk)) if spk[j] is not None and spk[j - back] is not None
@@ -136,7 +138,7 @@ def main():
                         )
                 (loss / len(batches[at])).backward()
                 ok = y >= 0
-                run[0] += float(loss)
+                run[0] += float(loss.detach())
                 run[1] += int((scores.argmax(-1) == y)[ok].sum())
                 run[2] += int(ok.sum())
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -144,7 +146,7 @@ def main():
             opt.zero_grad()
             step += 1
             at += 1
-            if step % 25 == 0:
+            if step % 25 == 0 or step < 4:
                 row = {
                     "step": step,
                     "epoch": epoch,

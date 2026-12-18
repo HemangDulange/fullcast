@@ -500,13 +500,13 @@ def _join(book: Book, people: dict[str, Surface]) -> list[list[str]]:
 
     together = _named_together(book, people)
 
-    def apart(root: str, f: str) -> bool:
+    def apart(root: str, f: str, strict: bool = False) -> bool:
         """Are two groups named side by side ("Mr. Emerson and George")? Then they are two people."""
         a = [x for x in people if find(x) == find(root)]
         b = [x for x in people if find(x) == find(f)]
         both = sum(together[frozenset((x, y))] for x in a for y in b)
         least = min(sum(people[x].count for x in a), sum(people[x].count for x in b))
-        return both >= 2 and both >= 0.04 * least
+        return (both >= 2 and both >= 0.04 * least) or (strict and both >= 1)
 
     def gender_of(f: str) -> str | None:
         g = title_gender(f) or (name_gender(names[f].first) if names[f].given else None)
@@ -527,24 +527,28 @@ def _join(book: Book, people: dict[str, Surface]) -> list[list[str]]:
 
     def join_first_names() -> None:
         """A bare first name joins the only full name it can belong to; otherwise the most frequent by far."""
+        for f in ordered:  # "Miss Lucy" and "Aunt Celia" are Lucy and Celia
+            n = names[f]
+            if (
+                n.titles
+                and not n.given
+                and n.surname in people
+                and name_gender(n.surname)
+                and "mrs" not in n.titles
+            ):
+                union(n.surname, f)
         for f in ordered:
             n = names[f]
-            if n.given or n.titles or find(f) != f:
+            if n.given or n.titles or any(find(g) == find(f) for g in full):
                 continue
             owners_count: Counter[str] = Counter()
             for g in full:
-                if canonical(names[g].first) & canonical(f) or names[g].first == f:
+                husband = (
+                    "mrs" in names[g].titles and name_gender(names[g].first) == "M"
+                )  # "Mrs. Charles Musgrove"
+                if canonical(names[g].first) & canonical(f) and not husband:
                     owners_count[find(g)] += people[g].count
-            for g in ordered:  # "Miss Emma", "Aunt Celia"
-                if (
-                    g != f
-                    and not names[g].given
-                    and names[g].titles
-                    and names[g].surname == f
-                    and name_gender(f)
-                ):
-                    owners_count[find(g)] += people[g].count
-            ranked = [(g, c) for g, c in owners_count.most_common(3) if g != find(f) and not apart(g, f)]
+            ranked = [(g, c) for g, c in owners_count.most_common(3) if not apart(g, f)]
             if ranked and (len(ranked) == 1 or ranked[0][1] >= 4 * ranked[1][1]):
                 union(ranked[0][0], f)
 
@@ -573,7 +577,7 @@ def _join(book: Book, people: dict[str, Surface]) -> list[list[str]]:
         for key, group in titled.items():
             want = {"M": "M", "Mrs": "F", "Miss": "F", "F": "F"}.get(key)
             fits = {r for r in with_first if gender_of(r) in (None, want) or want is None}
-            if len(fits) != 1 or apart(next(iter(fits)), group[0]):
+            if len(fits) != 1 or apart(next(iter(fits)), group[0], strict=key == "Mrs"):
                 continue
             if key != "Mrs" or ("Miss" not in titled and len(with_first) == 1):
                 union(next(iter(fits)), group[0])
@@ -601,6 +605,8 @@ def _join(book: Book, people: dict[str, Surface]) -> list[list[str]]:
                 and find(f) != find(g)
                 and g.lower() in canonical(f)
                 and people[g].count >= people[f].count
+                and not apart(g, f)
+                and not any(_RANKED & set(names[x].titles) for x in ordered if find(x) == find(g))
             ):
                 union(g, f)
                 break
@@ -608,6 +614,10 @@ def _join(book: Book, people: dict[str, Surface]) -> list[list[str]]:
     for f in ordered:
         groups[find(f)].append(f)
     return list(groups.values())
+
+
+_RANKED = {"mrs", "lady", "lord", "sir", "king", "queen", "prince", "princess", "duke", "duchess"}
+_SAID_BY = re.compile(r"^[\s,]*(?:{})\s+$".format("|".join(sorted(SPEECH_VERBS))))
 
 
 def _named_together(book: Book, people: dict[str, Surface]) -> Counter[frozenset[str]]:
@@ -627,6 +637,18 @@ def _named_together(book: Book, people: dict[str, Surface]) -> Counter[frozenset
             if g != f and not re.search(r"[!?;“”\"]|(?<!Mr)(?<!Mrs)(?<!Dr)\.\s|\n\s*\n", book.text[b:a]):
                 out[frozenset((f, g))] += 1
         prev.append((a, f))
+    for q in book.quotes:  # someone who says "Lizzy, where is he?" is not Lizzy
+        if q.kind != "speech":
+            continue
+        tail = book.text[q.parts[0].end + 1 : q.parts[0].end + 60]
+        speakers = [f for f in people if f in tail and _SAID_BY.search(tail[: tail.index(f)])]
+        if not speakers:
+            continue
+        speaker = max(speakers, key=len)
+        for f in people:
+            # Only the first part: a later one may be a reply inside the same paragraph.
+            if f != speaker and re.search(rf"(?:^|[,!]\s){re.escape(f)}(?=[,!?.])", q.parts[0].of(book.text)):
+                out[frozenset((f, speaker))] += 2
     return out
 
 
@@ -673,12 +695,16 @@ def _nominals(book: Book, known: list[Found]) -> list[Found]:
 
 def first_person(book: Book) -> bool:
     """Does the narration itself say "I"?"""
-    quoted = sum(p.end - p.start for q in book.quotes for p in q.parts)
-    inside = sum(len(_I.findall(p.of(book.text))) for q in book.quotes for p in q.parts)
-    letters = sum(len(_I.findall(book.text[p.start : p.end])) for p in book.paragraphs if p.kind == "letter")
-    total = len(_I.findall(book.text))
-    words = max(1, (len(book.text) - quoted) // 6)
-    return (total - inside - letters) / words > 0.006
+    said = words = 0
+    quoted = [p for q in book.quotes for p in q.parts]
+    for p in book.paragraphs:  # headings are not paragraphs, so "CHAPTER I" does not count
+        if p.kind == "prose":
+            said += len(_I.findall(book.text[p.start : p.end]))
+            words += (p.end - p.start) // 6
+    for s in quoted:
+        said -= len(_I.findall(s.of(book.text)))
+        words -= (s.end - s.start) // 6
+    return said / max(1, words) > 0.006
 
 
 def _add_narrator(book: Book, found: list[Found], people: dict[str, Surface]) -> None:
