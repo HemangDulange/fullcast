@@ -1,0 +1,19 @@
+"""Peak memory of this process and its children, and the choice between Low Memory and Fast mode."""
+
+from __future__ import annotations
+
+import sys
+
+LOW_LIMIT_MB, FAST_LIMIT_MB = 700, 1200
+
+
+def peak_mb() -> float:
+    """Highest resident memory this process has used so far, in megabytes."""
+    if sys.platform == "win32":
+        import psutil
+
+        return float(psutil.Process().memory_info().peak_wset) / 1e6
+    import resource
+
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return peak / 1e6 if sys.platform == "darwin" else peak * 1024 / 1e6

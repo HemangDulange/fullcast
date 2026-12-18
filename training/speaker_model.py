@@ -27,13 +27,41 @@ def make_tokenizer(name: str = ENCODER):
     return tok, vocab, encode
 
 
+def marker_ids(vocab: Vocab) -> list[int]:
+    return [vocab.quote_open, vocab.quote_close, vocab.para, vocab.other, *vocab.slots]
+
+
+FROZEN_LAYERS = 2  # the word embeddings and the lowest layers stay as pretrained: less memory, faster steps
+
+
+class MarkerEmbedding(nn.Module):
+    """The pretrained word table, frozen, plus trainable rows for the new marker tokens ([Q], [C0], ...)."""
+
+    def __init__(self, table: nn.Embedding, marker_ids: list[int]):
+        super().__init__()
+        self.words = table.requires_grad_(False)
+        self.markers = nn.Parameter(
+            table.weight.mean(0) + 0.02 * torch.randn(len(marker_ids), table.embedding_dim)
+        )
+        where = torch.zeros(max(table.num_embeddings, max(marker_ids) + 1), dtype=torch.long)
+        where[torch.tensor(marker_ids)] = torch.arange(1, len(marker_ids) + 1)
+        self.register_buffer("where", where)
+
+    def forward(self, ids):
+        marker = self.where[ids]
+        rows = torch.cat([torch.zeros_like(self.markers[:1]), self.markers])
+        known = self.words(torch.where(marker > 0, 0, ids))
+        return torch.where((marker > 0)[..., None], rows[marker], known)
+
+
 class SpeakerModel(nn.Module):
-    def __init__(self, name: str = ENCODER, vocab_size: int | None = None, width: int = 192):
+    def __init__(self, marker_ids: list[int], name: str = ENCODER, width: int = 192):
         super().__init__()
         self.encoder = AutoModel.from_pretrained(name, dtype=torch.float32, attn_implementation="sdpa")
-        if vocab_size and vocab_size > self.encoder.get_input_embeddings().num_embeddings:
-            self.encoder.resize_token_embeddings(vocab_size)
         hidden = self.encoder.config.hidden_size
+        self.encoder.set_input_embeddings(MarkerEmbedding(self.encoder.get_input_embeddings(), marker_ids))
+        for layer in self.encoder.layers[:FROZEN_LAYERS]:
+            layer.requires_grad_(False)
         self.line = nn.Linear(hidden * 2, width)
         self.person = nn.Linear(hidden, width)
         self.score = nn.Sequential(
@@ -46,10 +74,8 @@ class SpeakerModel(nn.Module):
 
         The two same-speaker logits compare a line with the line before it and the one before that.
         """
-        h = self.encoder(
-            input_ids=input_ids[None], attention_mask=torch.ones_like(input_ids[None])
-        ).last_hidden_state[0]
-        h = h.float()
+        ids = input_ids[None]
+        h = self.encoder(input_ids=ids, attention_mask=torch.ones_like(ids)).last_hidden_state[0].float()
         q = torch.tanh(self.line(torch.cat([h[opens], h[closes]], -1)))
         c = torch.tanh(self.person(h[slots]))
         n, k = q.shape[0], c.shape[0]

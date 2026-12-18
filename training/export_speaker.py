@@ -1,6 +1,6 @@
 """Write the trained speaker model as ONNX files that run without PyTorch.
 
-usage: python training/export_speaker.py <checkpoint.pt> <output folder>
+usage: python training/export_speaker.py <checkpoint folder> <output folder>
 Writes speaker.onnx (8-bit weights), speaker-fp32.onnx (for comparison), tokenizer.json and speaker.json.
 """
 
@@ -9,20 +9,19 @@ import sys
 from pathlib import Path
 
 import torch
+from checkpoint import load_weights
 from onnxruntime.quantization import QuantType, quantize_dynamic
-from speaker_model import ENCODER, SpeakerModel, make_tokenizer
+from speaker_model import ENCODER, SpeakerModel, make_tokenizer, marker_ids
 
 from fullcast.speakers.evidence import FEATURES
 
 
 def main():
-    checkpoint, out = Path(sys.argv[1]), Path(sys.argv[2])
+    source, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    tok, _, _ = make_tokenizer()
-    model = SpeakerModel(ENCODER, len(tok))
-    state = torch.load(checkpoint, weights_only=True)
-    state = state.get("model", state)
-    model.load_state_dict({k: v.float() for k, v in state.items()})
+    tok, vocab, _ = make_tokenizer()
+    model = SpeakerModel(marker_ids(vocab), ENCODER)
+    load_weights(source, model)
     model.eval()
     t, n, k = 90, 5, 7
     example = (
@@ -45,7 +44,7 @@ def main():
     )
     tok.backend_tokenizer.save(str(out / "tokenizer.json"))
     (out / "speaker.json").write_text(
-        json.dumps({"encoder": ENCODER, "features": list(FEATURES), "checkpoint": checkpoint.name}, indent=1)
+        json.dumps({"encoder": ENCODER, "features": list(FEATURES), "checkpoint": source.name}, indent=1)
     )
 
     import numpy as np

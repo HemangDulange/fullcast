@@ -8,16 +8,18 @@ Only training novels are read. Validation is scored by bench/phase2_validate.py.
 from __future__ import annotations
 
 import argparse
-import gc
+import ctypes
 import json
 import math
 import random
+import shutil
 import time
 from pathlib import Path
 
+import checkpoint
 import psutil
 import torch
-from speaker_model import ENCODER, SpeakerModel, make_tokenizer
+from speaker_model import ENCODER, SpeakerModel, make_tokenizer, marker_ids
 from torch.nn import functional as F
 
 from fullcast.data.pdnc import load_novel
@@ -60,22 +62,17 @@ def main():
     a = ap.parse_args()
     started = time.time()
     a.out.mkdir(parents=True, exist_ok=True)
-    tok, vocab, encode = make_tokenizer(a.encoder)
+    _, vocab, encode = make_tokenizer(a.encoder)
     torch.manual_seed(a.seed)
-    model = SpeakerModel(a.encoder, len(tok))
-    head = [p for n, p in model.named_parameters() if not n.startswith("encoder")]
-    body = [p for n, p in model.named_parameters() if n.startswith("encoder")]
+    model = SpeakerModel(marker_ids(vocab), a.encoder)
+    head = [p for n, p in model.named_parameters() if not n.startswith("encoder") and p.requires_grad]
+    body = [p for n, p in model.named_parameters() if n.startswith("encoder") and p.requires_grad]
     opt = torch.optim.AdamW(
         [{"params": body, "lr": a.lr}, {"params": head, "lr": a.lr * 10}], weight_decay=0.01, foreach=False
     )
-    ckpt, step, epoch, at = a.out / "last.pt", 0, 0, 0
-    if ckpt.exists():
-        state = torch.load(ckpt, weights_only=True, mmap=True)
-        model.load_state_dict(state["model"])
-        opt.load_state_dict(state["opt"])
-        step, epoch, at = state["step"], state["epoch"], state["at"]
-        del state  # it is 1.8 GB
-        gc.collect()
+    ckpt, step, epoch, at = a.out / "last", 0, 0, 0
+    if saved := checkpoint.load(ckpt, model, opt):
+        step, epoch, at = saved["step"], saved["epoch"], saved["at"]
     books = prepare(novels("train"), "training", encode, vocab)
     log = (a.out / "log.jsonl").open("a", encoding="utf-8")
     total = a.epochs * len(epoch_windows(books, vocab, random.Random(1), a.budget)) // a.batch
@@ -83,12 +80,8 @@ def main():
     print(f"{total} steps planned, starting at {step} (epoch {epoch}, batch {at})", flush=True)
 
     def save(epoch, at):
-        tmp = a.out / "tmp.pt"
-        torch.save(
-            {"model": model.state_dict(), "opt": opt.state_dict(), "step": step, "epoch": epoch, "at": at},
-            tmp,
-        )
-        tmp.replace(ckpt)
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+        checkpoint.save(ckpt, model, opt, step=step, epoch=epoch, at=at)
 
     model.train()
     run = [0.0, 0, 0]
@@ -163,7 +156,7 @@ def main():
                 log.write(json.dumps(row) + "\n")
                 log.flush()
                 run = [0.0, 0, 0]
-            if time.time() - last_save > 600:
+            if time.time() - last_save > 480:
                 save(epoch, at)
                 last_save = time.time()
             if time.time() - started > a.minutes * 60:
@@ -172,7 +165,12 @@ def main():
                 return
         epoch, at = epoch + 1, 0
         save(epoch, at)
-        torch.save({k: v.half() for k, v in model.state_dict().items()}, a.out / f"epoch{epoch}.pt")
+        shutil.copytree(
+            ckpt,
+            a.out / f"epoch{epoch}",
+            ignore=shutil.ignore_patterns("a*.npy", "b*.npy"),
+            dirs_exist_ok=True,
+        )
     print("finished")
 
 
