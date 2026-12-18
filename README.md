@@ -2,7 +2,7 @@
 
 Fullcast is being built to turn a novel into a full-cast audiobook: every character gets their own voice, and everything runs locally and free.
 
-**Status: in progress, 2 of 10 phases finished.** It can read a book, find every spoken line and work out who says it. It does not make audio yet. See [PROGRESS.md](PROGRESS.md).
+**Status: in progress, 2 of 10 phases finished.** It can read a book, find every spoken line and work out who says it. A model for the emotion of each line is trained but not finally scored. It does not make audio yet. See [PROGRESS.md](PROGRESS.md), and [HANDOFF.md](HANDOFF.md) for setup on Windows and the remaining work.
 
 Use Fullcast only for books you have the right to use. It refuses files protected by DRM and never removes or bypasses it.
 
@@ -39,6 +39,6 @@ This prints the chapters, paragraphs and quoted lines found in a TXT or EPUB boo
 
 ## Results so far
 
-[docs/BENCHMARKS.md](docs/BENCHMARKS.md) has quote detection and the two speaker baselines, measured on novels that are split by book. No test author appears in the training novels.
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md) has quote detection and speaker detection against two baselines, measured on novels that are split by book. No test author appears in the training novels.
 
 [DECISIONS.md](DECISIONS.md) explains the choices, and [docs/LICENSES.md](docs/LICENSES.md) lists every dataset and component.

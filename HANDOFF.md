@@ -1,0 +1,227 @@
+# Handoff
+
+For the next coding agent, or a person, taking over Fullcast. Written 18 December 2026.
+
+Read in this order: this file, [SPEC.md](SPEC.md) (the full brief and its standing rules), [PROGRESS.md](PROGRESS.md), [DECISIONS.md](DECISIONS.md).
+
+## Where things stand
+
+| Phase | State |
+|---|---|
+| 1. Books and data | **Finished** |
+| 2. Who said it | **Finished.** The test novels have been scored once. Never tune against that result |
+| 3. How they feel | **Half done.** Model trained and tuned. The held-out score has **not** been taken, so there is no proof yet that it meets its target |
+| 4. Casting | **Code only.** Written, never run, no tests |
+| 5. Narration | **Code only,** except text expansion (`speech/spoken.py`), which is tested. No audio has been made from a book |
+| 6 to 10 | **Not started** |
+
+What works today: `fullcast import BOOK` and `fullcast speakers BOOK`. Nothing else is reachable from the command line. There is no audiobook, app, demo, licence file, GitHub Actions workflow or release yet.
+
+### Measured results
+
+| What | Result | Source |
+|---|---|---|
+| Quote detection, 8 test novels | 99.7% recall, 96.4% precision (overlap) | `bench/results/phase1.json` |
+| Speaker accuracy, 8 test novels, annotated cast given | **76.1%** (95% interval 68.6 to 84.3) | `bench/results/phase2_test.json` |
+| Same, cast found by Fullcast | 72.0% | same file |
+| NovelGraph, cast given / own cast | 67.4% / 57.5% | same file |
+| Nearest name | 47.2% | same file |
+| Peak memory, speaker detection on two whole novels | 472 MB and 505 MB | `bench/results/attribution_memory.json` |
+| Emotion, **253 tuning lines** | 71.9% accuracy, 0.681 macro F1 | `bench/results/phase3_tuning.json` |
+
+The emotion figure is from the lines the settings were chosen on, so it is too optimistic. Do not quote it as the result. Every number was measured on a 2-core Linux machine. **Nothing has ever been run on Windows or on the target laptop.**
+
+## Set up on Windows 10 (PowerShell)
+
+These commands were written for Windows but could only be tested in their Linux form. Run them in order in a normal PowerShell window.
+
+Install Git and Python 3.12 if they are missing, then close PowerShell and open it again:
+
+```powershell
+winget install --id Git.Git -e
+winget install --id Python.Python.3.12 -e
+```
+
+Get the code and install it:
+
+```powershell
+cd $HOME
+git clone https://github.com/HemangDulange/fullcast.git
+cd $HOME\fullcast
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,speakers]"
+$env:PYTHONUTF8 = "1"
+```
+
+Set `$env:PYTHONUTF8 = "1"` again in each new window. It makes Python use UTF-8 for every file.
+
+### Put the models in place
+
+The models are not in git. Hemang has them as downloads. With the two zips in the Downloads folder:
+
+```powershell
+cd $HOME\fullcast
+Get-FileHash $HOME\Downloads\fullcast-speaker-model.zip, $HOME\Downloads\fullcast-emotion-model.zip | Format-List
+Expand-Archive $HOME\Downloads\fullcast-speaker-model.zip -DestinationPath $HOME\fullcast -Force
+Expand-Archive $HOME\Downloads\fullcast-emotion-model.zip -DestinationPath $HOME\fullcast -Force
+Get-ChildItem models -Recurse -File | Select-Object FullName, Length
+```
+
+| Zip | Goes to | SHA-256 of the zip |
+|---|---|---|
+| `fullcast-speaker-model.zip` (125 MB) | `models\speaker\` | `e91e4ae14843d69e239e57e3aeafbb25517207456155cbea165bc320ac24c591` |
+| `fullcast-emotion-model.zip` (199 MB) | `models\emotion\` | `dd2ba96bbdad0b0a33ffeda136d847ab397e0845358a1eae39f5c855fdc0611a` |
+
+Each folder should then hold an `.onnx` file, a `.json` file and `tokenizer.json`. To keep models elsewhere, set `FULLCAST_MODELS` to the folder that contains `speaker` and `emotion`.
+
+**Full-precision copies (optional).** Needed only to retrain, to export again, or if the 8-bit files misbehave on the laptop. Each is one zip cut into three parts:
+
+```powershell
+cd $HOME\Downloads
+cmd /c "copy /b fullcast-speaker-full-precision.zip.001+fullcast-speaker-full-precision.zip.002+fullcast-speaker-full-precision.zip.003 fullcast-speaker-full-precision.zip"
+cmd /c "copy /b fullcast-emotion-full-precision.zip.001+fullcast-emotion-full-precision.zip.002+fullcast-emotion-full-precision.zip.003 fullcast-emotion-full-precision.zip"
+Get-FileHash fullcast-speaker-full-precision.zip, fullcast-emotion-full-precision.zip | Format-List
+Expand-Archive fullcast-speaker-full-precision.zip -DestinationPath $HOME\fullcast -Force
+Expand-Archive fullcast-emotion-full-precision.zip -DestinationPath $HOME\fullcast -Force
+```
+
+| Joined zip | SHA-256 |
+|---|---|
+| `fullcast-speaker-full-precision.zip` | `7d7eff60ea4ae89b8dc5e8665e3271daa2ed8fcef5e68673024986f1f24182d3` |
+| `fullcast-emotion-full-precision.zip` | `f7e192d2bed1643d66725d4e059e562cc12a5c72a2a6fe3a2c58025e84d51719` |
+
+The PyTorch checkpoints are gone with the workspace. The weights survive in the full-precision ONNX files.
+
+### Test
+
+```powershell
+cd $HOME\fullcast
+$env:PYTHONUTF8 = "1"
+.\.venv\Scripts\fullcast.exe fetch pdnc
+.\.venv\Scripts\pytest.exe
+.\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\ruff.exe format --check .
+.\.venv\Scripts\mypy.exe
+```
+
+Expected with PDNC and both models in place: **117 passed**, lint and types clean. Without PDNC or the models, the tests that need them are skipped and say why.
+
+Try it on a book (this downloads Pride and Prejudice):
+
+```powershell
+Invoke-WebRequest https://www.gutenberg.org/cache/epub/1342/pg1342.txt -OutFile $HOME\Downloads\pride.txt
+.\.venv\Scripts\fullcast.exe import $HOME\Downloads\pride.txt
+.\.venv\Scripts\fullcast.exe speakers $HOME\Downloads\pride.txt
+```
+
+The result is `pride.speakers.csv` in Downloads. A whole novel took 4 to 8 minutes on the Linux machine.
+
+### Extra files for phases 4 and 5
+
+Downloads for the voice model and the voice-similarity model:
+
+```powershell
+cd $HOME\fullcast
+New-Item -ItemType Directory -Force models\kokoro, models\judge | Out-Null
+$k = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
+curl.exe -L -o models\kokoro\kokoro-v1.0.int8.onnx "$k/kokoro-v1.0.int8.onnx"
+curl.exe -L -o models\kokoro\kokoro-v1.0.onnx "$k/kokoro-v1.0.onnx"
+curl.exe -L -o models\kokoro\voices-v1.0.bin "$k/voices-v1.0.bin"
+curl.exe -L -o models\judge\voxceleb_resnet34_LM.onnx https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM/resolve/main/voxceleb_resnet34_LM.onnx
+.\.venv\Scripts\python.exe -m pip install -e ".[training]" misaki num2words spacy soundfile pyworld kaldi-native-fbank faster-whisper
+.\.venv\Scripts\python.exe -m spacy download en_core_web_sm
+```
+
+`speech/kokoro.py` also needs the cut model files (`plan-int8.onnx`, `render-int8.onnx` and the `fp32` pair) and Kokoro's `config.json`. `speech/split_model.py` makes the cut files; `config.json` comes from the Kokoro-82M page on Hugging Face. These packages are not declared in `pyproject.toml` yet: phase 5 should add a `speech` group.
+
+## Known problems
+
+1. **Windows is untested.** Likely trouble spots are paths, text encoding and the peak-memory reading (`src/fullcast/memory.py` has a Windows branch that has never run).
+2. **8-bit models on the laptop are untested.** The Ryzen 5 4500U has AVX2 but not VNNI, and 8-bit results can differ there. Run `bench\phase2_validate.py` on the validation novels and compare with `bench/results/phase2_validation.json`. If it is clearly lower, use the full-precision file or a different conversion.
+3. **The three known emotion failures pass, but that is weak evidence.** "You came back!" still failed after the first training run. The rule for hugs was then corrected, and 64 hand-written lines were added, some of them close to that sentence (`training/contrast_lines.txt`). Only the held-out lines can show whether the model generalises.
+4. **The retrained emotion model is a trade.** On tuning lines it is slightly worse than the first one line by line (68.4% against 69.2%) and better with the scene step (71.9% against 70.4%). It was kept because it passes all three known failures. With 253 lines these differences are small.
+5. **Emotion labels were made by an AI** (Claude), not by people. The docs must say so wherever emotion results appear.
+6. **The emotion model's memory has not been measured.** It needs the same test as the speaker model. Target: whole app under 700 MB in Low Memory mode and 1.2 GB in Fast mode.
+7. **Speaker weak spots:** unattributed lines (67.2%), and a character with two unrelated names can become two people.
+8. **Training needs memory.** It was killed several times on 8 GB until the word table and lowest layers were frozen. Do not run anything else beside it. On the laptop, use a free cloud notebook instead.
+9. **Trained models have no home yet.** The plan is to attach the zips to a GitHub release and add `fullcast fetch models`.
+10. **No `LICENSE` file yet.** It belongs to phase 10 (MIT, Hemang Dulange, own code only).
+
+## Rules that are easy to break
+
+- Test novels may only be opened by `bench/phase1.py` and `bench/phase2_final.py`; a test scans for this. `phase2_final.py` refuses to run twice.
+- `docs/BENCHMARKS.md` is generated by `python bench/report.py`. Do not edit it by hand.
+- Never skip or weaken a test, and never write a number that no committed result file supports.
+- Never say that audio sounds good. Report measurements and list what a person must judge.
+- Only the voice model's own voices and blends of them. No cloning of real people.
+- Never commit models, datasets or whole audiobooks. `.gitignore` covers the usual folders.
+- After changing the emotion model, delete `work/emotion_outputs_*.npz`, or old answers are reused.
+
+## Task list
+
+### Phase 3. How they feel (nearly there)
+
+- [ ] Run `.\.venv\Scripts\python.exe bench\phase3_final.py --rehearse`. It uses tuning lines only and must run without errors. It downloads the novels it needs from Project Gutenberg.
+- [ ] Commit, so the model and settings are frozen. Then run `bench\phase3_final.py` **once**. It writes `bench/results/phase3_test.json`.
+- [ ] Targets to beat, in `bench/results/emotion_baselines.json`: 47.0% (zero-shot DeBERTa) and 40.0% (j-hartmann) on held-out novels; 65.0% and 47.5% on held-out verbs. If a target is missed, report it.
+- [ ] Add an emotion section to `bench/report.py`: every emotion separately, the "said" swap, confidence.
+- [ ] Write `docs/EMOTION.md`, with the AI labelling stated clearly.
+- [ ] Add a memory test for the emotion model, and an `emotions` command.
+
+To retrain from nothing: download the 101 Gutenberg books in `training/gutenberg_ids.txt` with `fullcast.data.gutenberg.fetch`, put GoEmotions' "simplified" `train.parquet` in `external/goemotions/`, then run `train_emotion.py --out work/emotion --epochs 2`, then `train_emotion.py --out work/emotion2 --epochs 1 --lr 1e-5 --thin 3 --start-from work/emotion/best`, then `export_emotion.py work/emotion2/best models/emotion`, then `bench/phase3_tune.py`.
+
+### Phase 4. Casting
+
+Written: `casting/traits.py` (gender, age, manner), `casting/voices.py` (voices and blends), `casting/cast.py` (the optimiser and `cast.json`), `judge/voiceprint.py`.
+
+- [ ] Run `bench/measure_voices.py` (about 30 minutes, resumes). It writes `casting/voice_bank.json`, which casting cannot run without.
+- [ ] Try casting on several books and read the evidence it shows for each character.
+- [ ] Tests: repeatable, a saved cast never changes, a sequel keeps its voices.
+- [ ] Benchmark voice distance within scenes against random casting.
+- [ ] Add a `cast` command and docs.
+
+### Phase 5. Narration
+
+Written: `speech/spoken.py` (tested), `phonemes.py`, `script.py`, `expression.py`, `kokoro.py`, `split_model.py`, `render.py` (cache and resume), `training/train_g2p.py`.
+
+- [ ] Train the small spelling-to-sound model: `training/train_g2p.py models/g2p`. `phonemes.py` cannot run without it. It replaces espeak-ng, which is GPL-3.0.
+- [ ] Narrate one chapter from end to end and fix what breaks.
+- [ ] Tests: no full stop inside a sentence, silence matches punctuation, short gap before "said he", stop and resume give the same audio, a voice change remakes only that character's lines.
+- [ ] Pronunciation dictionary for each book.
+- [ ] Voice similarity for each character, and memory tests in both modes.
+
+### Phase 6. Strong emotion
+
+- [ ] Run `onnx-community/chatterbox-ONNX` part by part with the q4 language model. If it does not fit in 700 MB, offer it in Fast mode only.
+- [ ] Make reference clips only from the character's own main voice.
+- [ ] Get the perth watermark working and keep it on. It failed to load in Hemang's own test.
+- [ ] Choose the best of several takes by words, voice and emotion; fall back to phase 5.
+- [ ] Settings Off, Strong moments only, More, with the extra time shown.
+- [ ] Report every emotion against phase 5. Expect sad, tender and afraid to be hard.
+
+### Phase 7. Quality control and export
+
+- [ ] Transcribe with faster-whisper (pass it a 16 kHz array) and retry lines with wrong words.
+- [ ] Voice consistency, loudness and click repair.
+- [ ] Export `.m4b` with chapters, title and cover; MP3 chapters; timings for every line.
+- [ ] Tests with deliberately broken audio, and reports for one chapter from each of 5 books.
+
+### Phase 8. App
+
+- [ ] Local server on 127.0.0.1 with Vite, React, TypeScript and hand-written CSS.
+- [ ] Import, cast, "Who said this?" review, emotion editing, generation with time remaining, listening with highlighted text. `speakers/decode.py` already accepts confirmed speakers and updates nearby guesses.
+- [ ] Playwright tests from import to export, desktop and phone screenshots, memory tests.
+
+### Phase 9. Public demo
+
+- [ ] Static site with scenes from 5 public-domain books, full cast or single narrator.
+- [ ] Listening test page with 20 clips that exports `emotion-ratings.json`.
+- [ ] Audio under 50 MB in total, Playwright tests, one MP3 scene from each book for Hemang.
+
+### Phase 10. Finish
+
+- [ ] README with GIF, diagram and results; `docs/INTERNALS.md`, `docs/INTERVIEW.md` (25 questions), `docs/RESUME.md`.
+- [ ] MIT `LICENSE`, `fullcast fetch models`, model zips attached to a release.
+- [ ] GitHub Actions on Linux and Windows, Pages at `/fullcast/`, release workflow that builds and tests `fullcast-windows.zip`.
+- [ ] Fresh clone check following only the README. Then Pages set to "GitHub Actions", and tag `v1.0.0`.

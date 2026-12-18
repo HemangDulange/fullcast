@@ -30,3 +30,18 @@ One line each, newest at the bottom of its phase.
 - **The final benchmark refuses to run twice** - a rehearsal mode on validation novels is used to find bugs first.
 - **Two scores for a cast found in the text** - one accepts a character found as two people, the stricter one does not, because in an audiobook that character would change voice.
 - **tokenizers is held below version 1** - 1.0 removed calls the speaker model uses; the fresh-clone check caught it.
+
+## Phase 3 (unfinished)
+
+- **Started from a model trained to judge whether a statement follows from a text** - it was the better of the two off-the-shelf models in the brief, and its licence is MIT.
+- **Training lines labelled by the narrator** - lines whose narration says how they were spoken ("with a sob") are labelled by rules and need no hand labels; GoEmotions adds lines without narration.
+- **The test lines were labelled by an AI (Claude) before any tuning** - the docs must say so.
+- **All layers of the emotion model are quantised block by block** - ordinary 8-bit conversion changed its answers.
+- **The rule for hugs was corrected and 64 contrast lines were written** - "You came back!" was read as tender; a short second training run fixed it. Some contrast lines resemble that sentence, so the known-failure tests alone prove little.
+- **The second model was kept** - 71.9 against 70.4 percent on tuning lines with the scene step, and all three known failures pass. The best save is from step 800 of 1748.
+- **Memory is read from this process only** - the old reading also counted the program that started it, so the memory test failed when run after the emotion tests.
+
+## Handoff
+
+- **Pushed before phase 10** - Hemang asked for it because his plan was ending; this replaces the earlier no-push rule.
+- **Held-out emotion score left untaken** - he asked for nothing new to be started, and that score can only be taken once.

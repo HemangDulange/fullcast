@@ -2,29 +2,20 @@
 
 - [x] Phase 1. Books and data
 - [x] Phase 2. Who said it
-- [ ] Phase 3. How they feel
-- [ ] Phase 4. Casting
-- [ ] Phase 5. Narration
-- [ ] Phase 6. Strong emotion
-- [ ] Phase 7. Quality control and export
-- [ ] Phase 8. App
-- [ ] Phase 9. Public demo
-- [ ] Phase 10. Finish
+- [ ] Phase 3. How they feel - **half done**: model trained and tuned, held-out score not taken, docs not written
+- [ ] Phase 4. Casting - **code only**: never run, no tests
+- [ ] Phase 5. Narration - **code only**: text expansion is tested, the rest is not; no audiobook has been made
+- [ ] Phase 6. Strong emotion - not started
+- [ ] Phase 7. Quality control and export - not started
+- [ ] Phase 8. App - not started
+- [ ] Phase 9. Public demo - not started
+- [ ] Phase 10. Finish - not started
 
 ## Notes for next session
 
-Nothing has been pushed. The "Ship it" prompt arrived while only phase 1 was done, so shipping waits until phase 10.
+Work stopped here on purpose and was handed over. [HANDOFF.md](HANDOFF.md) has the setup, the known problems and a task list for each phase.
 
-Work for later phases is committed but **unfinished and mostly untested**. Finish and test it in its own phase:
-
-- Phase 2 is done. The trained files are in `models/speaker/` (not committed); checkpoints in `work/speaker*/`.
-  The test novels have been scored once (`bench/results/phase2_test.json`). Never tune against that result.
-- Phase 4: `casting/` and `bench/measure_voices.py` are written but not run or tested yet.
-- Phase 3: `bench/data/emotion_lines.jsonl` holds 693 lines from 20 novels, labelled by an AI (Claude) before any tuning.
-  `training/pick_emotion_lines.py`, `emotion_data.py`, `goemotions.py` and `train_emotion.py` are written; the model
-  **has never been trained** and `bench/emotion_baselines.py` has not been run.
-- Phase 5: `speech/spoken.py` (text to spoken words) is written and tested; `speech/kokoro.py` is untested.
-  `speech/split_model.py` cuts Kokoro into a planning and a rendering part. One sentence came out identical to the
-  uncut model, for both the int8 and the full version. There are no tests yet.
-- The workspace stops long jobs when a turn ends. Start training in the background and keep the turn open until it saves.
-- Environments: `../venv` (Fullcast) and `../venv_ng` (NovelGraph baseline, set NOVELGRAPH_PYTHON to its python).
+- The test novels have been scored once (`bench/results/phase2_test.json`). Never tune against that result.
+- The held-out emotion lines have **never** been scored with Fullcast's model. Rehearse, commit, then score once.
+- The trained models are not in git. Hemang has them as zip files.
+- The code was pushed at his request before phase 10. Nothing has been released, tagged or published.
