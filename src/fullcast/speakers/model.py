@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from fullcast.speakers.decode import LineScores
-from fullcast.speakers.evidence import Evidence
+from fullcast.speakers.decode import CLUES, LineScores
+from fullcast.speakers.evidence import FEATURES, Evidence
 from fullcast.speakers.windows import (
     OTHER,
     PARA,
@@ -62,6 +62,7 @@ class SpeakerRanker:
     def score(self, ev: Evidence, progress: Callable[[float], None] | None = None) -> list[LineScores]:
         """Scores for every line. A line seen in two windows keeps the scores with most context."""
         names = name_encoder(ev, self.encode)
+        [FEATURES.index(c) for c in CLUES]
         best: dict[int, tuple[int, LineScores]] = {}
         streams = build_streams(ev, self.encode, self.vocab)
         jobs = [(s, w) for s in streams for w in plan_windows(s, BUDGET, LEFT, RIGHT, overlap=False)]

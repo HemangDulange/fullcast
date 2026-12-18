@@ -219,3 +219,9 @@ def test_miss_with_a_first_name_is_the_same_person():
 def test_father_and_son_named_side_by_side_stay_apart():
     got = groups(["Mr. Emer", "George Emer", "George"], "Mr. Emer and George came in.", "George Emer sat.")
     assert {"Mr. Emer"} in got and {"George", "George Emer"} in got
+
+
+def test_direct_clues_are_weighed_with_the_ranker():
+    line = LineScores([0, 1], [-0.5, -0.9], 0, 0, 99, clues=[[0.0] * 8, [1.0] + [0.0] * 7])
+    assert decode([line], ChainWeights())[0].speaker == 0
+    assert decode([line], ChainWeights(clue=[3.0] + [0.0] * 7))[0].speaker == 1

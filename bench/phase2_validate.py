@@ -10,43 +10,27 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import minimize
 from sklearn.isotonic import IsotonicRegression
 
+from fit_chain import fit, to_weights
 from fullcast.data.pdnc import load_novel
 from fullcast.data.split import novels
 from fullcast.eval.calibration import reliability
 from fullcast.eval.lines import to_quotes
 from fullcast.eval.speakers import summarise, tally
-from fullcast.speakers.decode import ChainWeights, chain_loss, decode
+from fullcast.speakers.decode import ChainWeights, decode
 from speaker_scores import Scored, load_ranker, score_novel
 
 ROOT = Path(__file__).resolve().parents[1]
 CHAIN = ROOT / "src" / "fullcast" / "speakers" / "chain.json"
-START = np.array([1.0, 0.6, 0.4, 1.0, -1.0, 0.0, 0.0, 0.3, 0.0])
-
-
-def weights(x: np.ndarray) -> ChainWeights:
-    return ChainWeights(
-        float(x[0]), float(x[1]), float(x[2]), [float(v) for v in x[3:6]], [float(v) for v in x[6:9]]
-    )
 
 
 def gold_lines(s: Scored) -> dict[int, int]:
     return {i: g for i, g in enumerate(s.lines.speakers) if g is not None}
 
 
-def fit(novels_: list[Scored]) -> np.ndarray:
-    def loss(x: np.ndarray) -> float:
-        total = count = 0.0
-        for s in novels_:
-            a, b = chain_loss(s.scores, gold_lines(s), weights(x))
-            total, count = total + a, count + b
-        return total / count + 0.002 * float(((x - START) ** 2).sum())
-
-    return np.asarray(
-        minimize(loss, START, method="Powell", options={"maxiter": 4, "xtol": 0.02, "ftol": 1e-4}).x
-    )
+def fit_all(novels_: list[Scored]) -> ChainWeights:
+    return to_weights(fit([(s.scores, gold_lines(s)) for s in novels_]))
 
 
 def answers(s: Scored, w: ChainWeights | None) -> tuple[list[int | None], list[float]]:
@@ -84,8 +68,7 @@ def main() -> None:
     ranker, key = load_ranker()
     given = [score_novel(load_novel(n, "tuning"), "given", ranker, key) for n in novels("validation")]
     found = [score_novel(load_novel(n, "tuning"), "found", ranker, key) for n in novels("validation")]
-    x = fit(given)
-    w = weights(x)
+    w = fit_all(given)
     result: dict[str, object] = {"model_sha256": key, "novels": novels("validation")}
     for name, ss in (("given_cast", given), ("found_cast", found)):
         for step, ww in (("ranker_only", None), ("with_conversation", w)):
@@ -95,7 +78,7 @@ def main() -> None:
     held = {}
     for i, s in enumerate(given):
         rest = [g for j, g in enumerate(given) if j != i]
-        wi = weights(fit(rest))
+        wi = fit_all(rest)
         c = curve(*raw_pairs(rest, wi))
         wi.knots_x, wi.knots_y = c["x"], c["y"]
         held[s.gold.name] = {

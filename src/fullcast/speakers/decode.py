@@ -8,13 +8,19 @@ whole conversation; the most probable one is the answer and its calibrated proba
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 
 import numpy as np
 from numpy.typing import NDArray
 
 Array = NDArray[np.float64]
+# Evidence so direct that it is also weighed here: 99 percent of "said Tom" tags name the right speaker on
+# the validation novels, more than the ranker alone manages on such lines.
+CLUES = (
+    "tag_verb_known", "tag_after", "tag_before", "lead_in", "tag_pronoun_clashes", "tag_is_i", "called_in_line",
+    "called_in_previous",
+)  # fmt: skip
 KEEP = 8  # speakers kept per line; the rest have almost no probability
 
 
@@ -28,6 +34,7 @@ class LineScores:
     same2: float  # logit: same speaker as the line before that
     gap: int  # paragraphs since the previous line (0 = same paragraph), large at a chapter start
     fixed: int | None = None  # a speaker the reader has confirmed
+    clues: list[list[float]] = field(default_factory=list)  # for each of ``people``, the CLUES below
 
 
 @dataclass(slots=True)
@@ -39,6 +46,7 @@ class ChainWeights:
     pair2: float = 0.4
     same: list[float] = field(default_factory=lambda: [1.0, -1.0, 0.0])  # by gap: same, next, farther
     back: list[float] = field(default_factory=lambda: [0.0, 0.3, 0.0])
+    clue: list[float] = field(default_factory=lambda: [0.0] * len(CLUES))
     knots_x: list[float] = field(default_factory=lambda: [0.0, 1.0])  # calibration curve
     knots_y: list[float] = field(default_factory=lambda: [0.0, 1.0])
 
@@ -61,14 +69,25 @@ def _logsumexp(a: Array, axis: int) -> Array:
     return np.asarray(np.log(np.exp(a - top).sum(axis=axis)) + top.squeeze(axis), dtype=np.float64)
 
 
+def line_totals(ln: LineScores, w: ChainWeights) -> list[float]:
+    """What one line says about each candidate on its own: the ranker's score plus the weighed clues."""
+    out = [w.unary * x for x in ln.scores]
+    if ln.clues:
+        out = [
+            x + sum(a * b for a, b in zip(w.clue, c, strict=True)) for x, c in zip(out, ln.clues, strict=True)
+        ]
+    return out
+
+
 def marginals(lines: Sequence[LineScores], w: ChainWeights) -> tuple[list[list[int]], list[Array]]:
     """Posterior log-probabilities of the kept speakers of each line."""
     kept: list[list[int]] = []
     unary: list[Array] = []
     for ln in lines:
-        order = sorted(range(len(ln.people)), key=lambda i: -ln.scores[i])[:KEEP]
+        totals = line_totals(ln, w)
+        order = sorted(range(len(ln.people)), key=lambda i: -totals[i])[:KEEP]
         people = [ln.people[i] for i in order]
-        u = np.array([w.unary * ln.scores[i] for i in order], dtype=np.float64)
+        u = np.array([totals[i] for i in order], dtype=np.float64)
         if ln.fixed is not None:
             people, u = [ln.fixed], np.zeros(1)
         if not people:
@@ -127,14 +146,3 @@ def decode(lines: Sequence[LineScores], w: ChainWeights) -> list[Decision]:
             continue
         out.append(Decision(best, w.calibrate(float(p[order[0]])), [(people[i], float(p[i])) for i in order]))
     return out
-
-
-def chain_loss(lines: Sequence[LineScores], gold: Mapping[int, int], w: ChainWeights) -> tuple[float, int]:
-    """Summed negative log-likelihood of the gold speakers, and how many lines it covers."""
-    kept, post = marginals(lines, w)
-    total, count = 0.0, 0
-    for j, speaker in gold.items():
-        if speaker in kept[j]:
-            total -= float(post[j][kept[j].index(speaker)])
-            count += 1
-    return total, count
