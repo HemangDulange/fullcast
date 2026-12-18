@@ -8,12 +8,14 @@ Only training novels are read. Validation is scored by bench/phase2_validate.py.
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import math
 import random
 import time
 from pathlib import Path
 
+import psutil
 import torch
 from speaker_model import ENCODER, SpeakerModel, make_tokenizer
 from torch.nn import functional as F
@@ -64,14 +66,16 @@ def main():
     head = [p for n, p in model.named_parameters() if not n.startswith("encoder")]
     body = [p for n, p in model.named_parameters() if n.startswith("encoder")]
     opt = torch.optim.AdamW(
-        [{"params": body, "lr": a.lr}, {"params": head, "lr": a.lr * 10}], weight_decay=0.01
+        [{"params": body, "lr": a.lr}, {"params": head, "lr": a.lr * 10}], weight_decay=0.01, foreach=False
     )
     ckpt, step, epoch, at = a.out / "last.pt", 0, 0, 0
     if ckpt.exists():
-        state = torch.load(ckpt, weights_only=True)
+        state = torch.load(ckpt, weights_only=True, mmap=True)
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["opt"])
         step, epoch, at = state["step"], state["epoch"], state["at"]
+        del state  # it is 1.8 GB
+        gc.collect()
     books = prepare(novels("train"), "training", encode, vocab)
     log = (a.out / "log.jsonl").open("a", encoding="utf-8")
     total = a.epochs * len(epoch_windows(books, vocab, random.Random(1), a.budget)) // a.batch
@@ -141,7 +145,7 @@ def main():
                 run[0] += float(loss.detach())
                 run[1] += int((scores.argmax(-1) == y)[ok].sum())
                 run[2] += int(ok.sum())
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, foreach=False)
             opt.step()
             opt.zero_grad()
             step += 1
@@ -152,6 +156,7 @@ def main():
                     "epoch": epoch,
                     "loss": round(run[0] / 25 / a.batch, 4),
                     "train_acc": round(run[1] / max(1, run[2]), 4),
+                    "rss_gb": round(psutil.Process().memory_info().rss / 1e9, 2),
                     "minutes": round((time.time() - started) / 60, 1),
                 }
                 print(row, flush=True)
