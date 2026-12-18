@@ -335,7 +335,13 @@ def stem(word: str) -> str | None:
         base = w[: len(w) - len(cut)] + add
         if base in VERB_STEMS:
             return base
-        if cut == "ed" and len(base) > 3 and base[-1] == base[-2] and base[:-1] in VERB_STEMS:
+        if (
+            cut in ("ed", "ing")
+            and not add
+            and len(base) > 3
+            and base[-1] == base[-2]
+            and base[:-1] in VERB_STEMS
+        ):
             return base[:-1]
     return None
 

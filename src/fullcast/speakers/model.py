@@ -80,12 +80,16 @@ class SpeakerRanker:
             out.extend(e.ids for e in self.tok.encode_batch(texts[i : i + 2000], add_special_tokens=False))
         return out
 
-    def score(self, ev: Evidence, progress: Callable[[float], None] | None = None) -> list[LineScores]:
+    def score(
+        self, ev: Evidence, progress: Callable[[float], None] | None = None, only: set[int] | None = None
+    ) -> list[LineScores]:
         """Scores for every line. A line seen in two windows keeps the scores with most context."""
         names = name_encoder(ev, self.encode)
         best: dict[int, tuple[int, LineScores]] = {}
         streams = build_streams(ev, self.encode, self.vocab)
         jobs = [(s, w) for s in streams for w in plan_windows(s, BUDGET, LEFT, RIGHT, overlap=False)]
+        if only is not None:  # just the windows that hold these lines
+            jobs = [(s, w) for s, w in jobs if only & set(s.lines[w[2] : w[3] + 1])]
         for done, (s, span) in enumerate(jobs):
             w = make_window(ev, s, span, self.vocab, names)
             feats = np.array([ev.features(n, w.candidates) for n in w.lines], dtype=np.float32)

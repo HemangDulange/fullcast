@@ -10,14 +10,17 @@ gradient data; the held-out novels and verbs are not read here at all.
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import math
 import random
 import re
+import shutil
 import time
 from collections import Counter
 from pathlib import Path
 
+import checkpoint
 import goemotions
 import torch
 from emotion_data import HELD_OUT_VERBS, OUT
@@ -29,6 +32,7 @@ from fullcast.emotion import EMOTIONS
 from fullcast.emotion.prompt import render
 
 ENCODER = "MoritzLaurer/deberta-v3-base-zeroshot-v2.0"  # MIT licence
+FROZEN_LAYERS = 4
 ROOT = Path(__file__).resolve().parents[1]
 SWAPS = [
     v
@@ -56,6 +60,10 @@ class EmotionModel(nn.Module):
     def __init__(self, name: str = ENCODER):
         super().__init__()
         self.encoder = AutoModel.from_pretrained(name, dtype=torch.float32)
+        # The word table is half the model. Freezing it and the lowest layers keeps training in memory.
+        self.encoder.embeddings.requires_grad_(False)
+        for layer in self.encoder.encoder.layer[:FROZEN_LAYERS]:
+            layer.requires_grad_(False)
         h = self.encoder.config.hidden_size
         self.head = nn.Sequential(nn.Dropout(0.1), nn.Linear(h * 2, 256), nn.GELU(), nn.Dropout(0.1))
         self.kind = nn.Linear(256, len(EMOTIONS))
@@ -149,7 +157,7 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--encoder", default=ENCODER)
-    ap.add_argument("--batch", type=int, default=12)
+    ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--probe", type=int, default=0, help="stop after this many steps (speed test)")
     a = ap.parse_args()
@@ -167,17 +175,16 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.encoder)
     model = EmotionModel(a.encoder)
     head = [p for n, p in model.named_parameters() if not n.startswith("encoder")]
+    body = [p for p in model.encoder.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(
-        [{"params": model.encoder.parameters(), "lr": a.lr}, {"params": head, "lr": a.lr * 15}],
+        [{"params": body, "lr": a.lr}, {"params": head, "lr": a.lr * 15}],
         weight_decay=0.01,
+        foreach=False,
     )
     total = a.epochs * math.ceil(len(data) / a.batch)
-    ckpt, step, epoch = a.out / "last.pt", 0, 0
-    if ckpt.exists():
-        s = torch.load(ckpt, weights_only=True)
-        model.load_state_dict(s["model"])
-        opt.load_state_dict(s["opt"])
-        step, epoch = s["step"], s["epoch"]
+    ckpt, step, epoch = a.out / "last", 0, 0
+    if saved := checkpoint.load(ckpt, model, opt):
+        step, epoch = saved["step"], saved["epoch"]
     print(len(data), "lines", dict(counts), total, "steps", flush=True)
     t0, run, best = time.time(), [0.0, 0, 0], -1.0
     if (a.out / "best.json").exists():
@@ -197,11 +204,11 @@ def main():
                 st.float(), s
             )
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_([*body, *head], 1.0, foreach=False)
             opt.step()
             opt.zero_grad()
             step += 1
-            run = [run[0] + float(loss), run[1] + int((k.argmax(-1) == y).sum()), run[2] + len(y)]
+            run = [run[0] + float(loss.detach()), run[1] + int((k.argmax(-1) == y).sum()), run[2] + len(y)]
             if step % 50 == 0:
                 print(
                     step,
@@ -226,12 +233,12 @@ def main():
                     {k: round(v, 2) for k, v in each.items()},
                     flush=True,
                 )
-                torch.save(
-                    {"model": model.state_dict(), "opt": opt.state_dict(), "step": step, "epoch": epoch}, ckpt
-                )
+                ctypes.CDLL("libc.so.6").malloc_trim(0)
+                checkpoint.save(ckpt, model, opt, step=step, epoch=epoch)
                 if f > best:
                     best = f
-                    torch.save({k: v.half() for k, v in model.state_dict().items()}, a.out / "best.pt")
+                    weights_only = shutil.ignore_patterns("a*.npy", "b*.npy")
+                    shutil.copytree(ckpt, a.out / "best", ignore=weights_only, dirs_exist_ok=True)
                     (a.out / "best.json").write_text(
                         json.dumps({"step": step, "accuracy": acc, "macro_f1": f})
                     )
