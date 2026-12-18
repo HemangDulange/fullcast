@@ -17,3 +17,15 @@ One line each, newest at the bottom of its phase.
 - **Intervals resample novels, then quotes** - quotes in one book are not independent, so resampling quotes alone would look too certain.
 - **Single-quote books are scored on re-typeset PDNC novels** - PDNC only has double quotes, so there is no other annotated British-style text.
 - **No bulk crawl of Project Gutenberg** - an attempt to collect a longer book list from its search pages was blocked and dropped; the 101 novels already downloaded by number are used.
+
+## Phase 2
+
+- **One pass scores many lines** - the model reads about 500 tokens with a numbered cast list and scores every line in them, which is several times cheaper than one pass per line and fits a laptop CPU.
+- **Ettin-150m as the starting model** - MIT licence, trained on plain text, fast enough to train on two CPU cores.
+- **Word table and two lowest layers frozen** - halves training memory; before that the trainer was killed for lack of memory.
+- **Trained on the lines Fullcast finds, not on PDNC's spans** - the app only ever sees its own lines. Matching the two limits the best possible score to 99.0 percent on training and validation novels.
+- **Feed-forward output layers quantised block by block** - ordinary 8-bit conversion of those layers lost about 4 points on a validation novel.
+- **Direct clues are weighed again in the conversation step** - a "said Tom" tag with a known verb is right on 99 percent of validation lines where it exists, more than the ranker alone.
+- **Third training pass with renamed characters** - the ranker was overconfident on new books; it is kept only if validation improves.
+- **The final benchmark refuses to run twice** - a rehearsal mode on validation novels is used to find bugs first.
+- **Two scores for a cast found in the text** - one accepts a character found as two people, the stricter one does not, because in an audiobook that character would change voice.
