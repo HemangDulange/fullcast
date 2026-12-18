@@ -7,7 +7,7 @@ from torch.nn import functional as F
 
 from fullcast.speakers.decode import CLUES, KEEP, ChainWeights, LineScores, line_totals
 
-START = [1.0, 0.6, 0.4, 1.0, -1.0, 0.0, 0.0, 0.3, 0.0, 0.5, 0.0, 0.0, 0.0, -0.5, 0.5, -0.5, 0.0]
+START = [1.0, 0.6, 0.4, 1.0, -1.0, 0.0, 0.0, 0.3, 0.0, *[0.5, 0.0, 0.0, 0.0, -0.5, 0.5, -0.5, 0.0, 0.5]]  # fmt: skip
 LOW = -1e4
 
 

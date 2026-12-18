@@ -305,6 +305,36 @@ class Evidence:
             return None, p.group(1), False
         return None
 
+    def lead_subject(self, n: int) -> int | None:
+        """The subject of a sentence that leads into a line: "Irma lifted a serious face, and said: ..."
+
+        The sentence may stand in the same paragraph or be the end of the one before. It must contain a
+        speech verb, and a sentence whose subject is a pronoun tells nothing here.
+        """
+        line = self.lines[n]
+        if line.before:
+            a, b = line.before.start, line.before.end
+        elif line.first_paragraph > 0:
+            p = self.paragraphs[line.first_paragraph - 1]
+            a, b = p.start, p.end
+            i = bisect.bisect_left(self._span_starts, b) - 1
+            if i >= 0 and self._spans[i][0] >= a:
+                a = min(b, self._spans[i][1] + 1)
+        else:
+            return None
+        text = self.text[a:b].rstrip(" \n\"\u201c\u2018'")
+        if not text.endswith((",", ":", "-", "\u2014")):
+            return None
+        cut = [m.end() for m in re.finditer(r"(?<!Mr)(?<!Mrs)(?<!Dr)(?<!St)[.!?]\s+(?=[A-Z])", text)]
+        start = cut[-1] if cut else 0
+        words = [w.lower() for w in _WORDS.findall(text[start:])]
+        if not any(w in SPEECH_VERBS for w in words[-9:]) or (
+            words and words[0] in ("he", "she", "they", "i", "it")
+        ):
+            return None
+        named = self.between(a + start, a + len(text), narrated=True)
+        return named[0].person if named else None
+
     def _gap(self, a: int, b: int) -> int:
         return len(_WORDS.findall(self.text[a:b]))
 

@@ -26,6 +26,13 @@ from fullcast.speakers.windows import (
 BUDGET, LEFT, RIGHT = 512, 160, 80
 
 
+def clues(ev: Evidence, n: int, people: list[int], rows: list[list[float]]) -> list[list[float]]:
+    """The direct evidence the conversation step weighs itself, one row per candidate, in CLUES order."""
+    lead = ev.lead_subject(n)
+    columns = [FEATURES.index(c) for c in CLUES[:-1]]
+    return [[*(row[c] for c in columns), float(p == lead)] for p, row in zip(people, rows, strict=True)]
+
+
 class SpeakerRanker:
     """Loads ``speaker.onnx`` and ``tokenizer.json`` from a folder."""
 
@@ -91,10 +98,9 @@ class SpeakerRanker:
                 # Inside the window the previous line may be missing; then the pair scores say nothing.
                 one = float(pair[i, 0]) if i >= 1 else 0.0
                 two = float(pair[i, 1]) if i >= 2 else 0.0
-                best[n] = (
-                    w.room[i],
-                    LineScores(list(w.candidates), [float(x) for x in scores[i]], one, two, gap),
-                )
+                line = LineScores(list(w.candidates), [float(x) for x in scores[i]], one, two, gap)
+                line.clues = clues(ev, n, w.candidates, feats[i].tolist())
+                best[n] = (w.room[i], line)
             if progress:
                 progress((done + 1) / len(jobs))
         empty = LineScores([], [], 0.0, 0.0, 99)

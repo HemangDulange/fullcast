@@ -44,6 +44,7 @@ class Stream:
     lines: list[int]  # line numbers in this chapter
     opens: list[int]  # position of the first [Q] of each line
     closes: list[int]  # position of the last [/Q] of each line
+    names: list[tuple[int, int, int, int]]  # (first token, end token, start and end in the text) of each name
 
 
 @dataclass(slots=True)
@@ -88,6 +89,7 @@ def build_streams(ev: Evidence, encode: Encode, vocab: Vocab) -> list[Stream]:
             if pos < p.end:
                 pieces.append(("text", pos, p.end))
         chunks: list[str] = []
+        spans: dict[int, tuple[int, int]] = {}
         plan: list[tuple[str, int]] = []
         for kind, a, b in pieces:
             if kind == "para":
@@ -97,8 +99,14 @@ def build_streams(ev: Evidence, encode: Encode, vocab: Vocab) -> list[Stream]:
                 plan.append(("open", a))
             cursor = a
             for m in ev.between(a, b):
-                chunks.append(_clean(ev.text[cursor : m.end]))
-                plan.append(("chunk", len(chunks) - 1))
+                # The space before a name belongs to the name's first token, so cutting here changes nothing.
+                cut = m.start - 1 if m.start > cursor and ev.text[m.start - 1].isspace() else m.start
+                if cut > cursor:
+                    chunks.append(_clean(ev.text[cursor:cut]))
+                    plan.append(("chunk", len(chunks) - 1))
+                chunks.append(_clean(ev.text[cut : m.end]))
+                plan.append(("name text", len(chunks) - 1))
+                spans[len(chunks) - 1] = (cut, m.end)
                 plan.append(("name", m.person))
                 cursor = m.end
             if cursor < b:
@@ -111,10 +119,14 @@ def build_streams(ev: Evidence, encode: Encode, vocab: Vocab) -> list[Stream]:
         opens: dict[int, int] = {}
         closes: dict[int, int] = {}
         quote_at = 0
+        names: list[tuple[int, int, int, int]] = []
         for what, value in plan:
             if what == "para":
                 tokens.append(vocab.para)
             elif what == "chunk":
+                tokens.extend(encoded[value])
+            elif what == "name text":
+                names.append((len(tokens), len(tokens) + len(encoded[value]), *spans[value]))
                 tokens.extend(encoded[value])
             elif what == "name":
                 tokens.append(-(value + 1))
@@ -127,12 +139,16 @@ def build_streams(ev: Evidence, encode: Encode, vocab: Vocab) -> list[Stream]:
                 line_no = part_of[value]
                 body = len(tokens) - quote_at - 1
                 if body > LONG_LINE:
-                    del tokens[quote_at + 1 + LONG_LINE * 2 // 3 : len(tokens) - LONG_LINE // 3]
+                    lo, hi = quote_at + 1 + LONG_LINE * 2 // 3, len(tokens) - LONG_LINE // 3
+                    del tokens[lo:hi]
+                    gone = hi - lo
+                    moved = [(a - gone, b - gone, c, d) for a, b, c, d in names if a >= hi]
+                    names = [n for n in names if n[1] <= lo] + moved
                 if line_no not in closes or len(tokens) - opens[line_no] <= LONG_SPAN:
                     closes[line_no] = len(tokens)
                 tokens.append(vocab.quote_close)
         kept = [n for n in members if n in opens and n in closes]
-        streams.append(Stream(tokens, kept, [opens[n] for n in kept], [closes[n] for n in kept]))
+        streams.append(Stream(tokens, kept, [opens[n] for n in kept], [closes[n] for n in kept], names))
     return streams
 
 

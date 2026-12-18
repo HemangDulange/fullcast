@@ -19,6 +19,7 @@ from pathlib import Path
 import checkpoint
 import psutil
 import torch
+from rename import Renamer, rename_stream
 from speaker_model import ENCODER, SpeakerModel, make_tokenizer, marker_ids
 from torch.nn import functional as F
 
@@ -59,6 +60,15 @@ def main():
     ap.add_argument("--batch", type=int, default=6)
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument(
+        "--rename", type=float, default=0.0, help="share of windows whose characters get new names"
+    )
+    ap.add_argument(
+        "--start-from", type=Path, help="weights of an earlier run to continue from with a fresh schedule"
+    )
+    ap.add_argument(
+        "--start-from", type=Path, help="weights of an earlier run to continue from with a fresh schedule"
+    )
     a = ap.parse_args()
     started = time.time()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -71,6 +81,10 @@ def main():
         [{"params": body, "lr": a.lr}, {"params": head, "lr": a.lr * 10}], weight_decay=0.01, foreach=False
     )
     ckpt, step, epoch, at = a.out / "last", 0, 0, 0
+    if a.start_from:
+        checkpoint.load_weights(a.start_from, model)
+    if a.start_from:
+        checkpoint.load_weights(a.start_from, model)
     if saved := checkpoint.load(ckpt, model, opt):
         step, epoch, at = saved["step"], saved["epoch"], saved["at"]
     books = prepare(novels("train"), "training", encode, vocab)
@@ -103,6 +117,16 @@ def main():
                     p = list(p)
                     wrng.shuffle(p)
                     return p
+
+                if wrng.random() < a.rename:
+                    new = Renamer(wrng)
+                    s = rename_stream(s, span[0], span[1], ev.text, encode, new)
+                    span = (0, len(s.tokens), 0, 0)
+
+                    def names(p, ev=ev, new=new):
+                        who = ev.people[p]
+                        tail = " narrator I" if who.narrator else ""
+                        return encode([f" {new.text(who.name[:40])} {who.gender}{tail}"])[0][:10]
 
                 w = make_window(ev, s, span, vocab, names, order)
                 slot = {p: i for i, p in enumerate(w.candidates)}

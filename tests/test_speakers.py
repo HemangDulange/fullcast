@@ -52,6 +52,14 @@ def test_being_spoken_to_is_not_speaking():
     assert feature(ev, 0, 0, "called_in_line") == 1 and feature(ev, 1, 0, "called_in_previous") == 1
 
 
+def test_subject_of_the_sentence_that_leads_into_a_line():
+    ev = evidence(
+        "Ann lifted her face to Tom, and said quietly, “One.”\n\nTom stopped, and then cried:\n\n“Two!”\n\n"
+        "She looked at Tom and said, “Three.”\n\nAnn walked away.\n\n“Four.”"
+    )
+    assert [ev.lead_subject(n) for n in range(4)] == [1, 0, None, None]
+
+
 def test_candidates_put_people_named_nearby_first():
     filler = "The rain went on and on over the fields that day. " * 30
     ev = evidence(f"Mr. Gray had long gone.\n\n{filler}\n\nAnn looked at Tom.\n\n“Well?”")
@@ -222,6 +230,6 @@ def test_father_and_son_named_side_by_side_stay_apart():
 
 
 def test_direct_clues_are_weighed_with_the_ranker():
-    line = LineScores([0, 1], [-0.5, -0.9], 0, 0, 99, clues=[[0.0] * 8, [1.0] + [0.0] * 7])
+    line = LineScores([0, 1], [-0.5, -0.9], 0, 0, 99, clues=[[0.0] * 9, [1.0] + [0.0] * 8])
     assert decode([line], ChainWeights())[0].speaker == 0
-    assert decode([line], ChainWeights(clue=[3.0] + [0.0] * 7))[0].speaker == 1
+    assert decode([line], ChainWeights(clue=[3.0] + [0.0] * 8))[0].speaker == 1
