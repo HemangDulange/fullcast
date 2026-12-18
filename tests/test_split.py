@@ -44,7 +44,7 @@ def test_only_listed_final_benchmarks_may_open_the_test_set():
         "src/fullcast/data/pdnc.py",
     }
     found = set()
-    for folder in ("src", "bench", "scripts"):
+    for folder in ("src", "bench", "training"):
         for f in (ROOT / folder).rglob("*.py"):
             if re.search(r"final-test", f.read_text(encoding="utf-8")):
                 found.add(f.relative_to(ROOT).as_posix())
@@ -52,7 +52,7 @@ def test_only_listed_final_benchmarks_may_open_the_test_set():
 
 
 def test_nothing_reads_the_dataset_except_the_guarded_loader():
-    for folder in ("src", "bench", "scripts"):
+    for folder in ("src", "bench", "training"):
         for f in (ROOT / folder).rglob("*.py"):
             if f.name != "pdnc.py":
                 body = f.read_text(encoding="utf-8")

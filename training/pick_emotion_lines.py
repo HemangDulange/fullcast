@@ -17,7 +17,20 @@ TUNING = {1400: "Great Expectations", 514: "Little Women", 345: "Dracula", 74: "
 HELD_OUT = {768: "Wuthering Heights", 1260: "Jane Eyre", 120: "Treasure Island", 98: "A Tale of Two Cities",
             146: "A Little Princess", 16: "Peter Pan", 110: "Tess of the d'Urbervilles", 2852: "The Hound of the Baskervilles",
             84: "Frankenstein", 583: "The Woman in White", 46: "A Christmas Carol", 289: "The Wind in the Willows"}  # fmt: skip
-HELD_OUT_VERBS = ("whisper", "laugh", "murmur", "shout", "exclaim", "sob", "growl", "gasp", "sigh", "sneer", "falter", "scream")
+HELD_OUT_VERBS = (
+    "whisper",
+    "laugh",
+    "murmur",
+    "shout",
+    "exclaim",
+    "sob",
+    "growl",
+    "gasp",
+    "sigh",
+    "sneer",
+    "falter",
+    "scream",
+)
 CAPS = {"say": 34, "cry": 34, "whisper": 26, "ask": 20, "laugh": 16, "exclaim": 18, "answer": 18, "reply": 18, "return": 14,
         "murmur": 16, "mutter": 14, "gasp": 12, "sigh": 12, "sob": 12, "shout": 12, "growl": 10, "call": 12}  # fmt: skip
 CUES = re.compile(
@@ -69,7 +82,12 @@ def main() -> None:
     for k, r in enumerate(rows):
         r["id"] = k
     OUT.write_text(json.dumps(rows, ensure_ascii=False, indent=0), encoding="utf-8")
-    print(len(rows), Counter(r["novel_part"] for r in rows), len({r["verb"] for r in rows}), sum(r["verb"] == "" for r in rows))
+    print(
+        len(rows),
+        Counter(r["novel_part"] for r in rows),
+        len({r["verb"] for r in rows}),
+        sum(r["verb"] == "" for r in rows),
+    )
 
 
 if __name__ == "__main__":

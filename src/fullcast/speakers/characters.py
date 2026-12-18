@@ -443,9 +443,9 @@ def discover(book: Book, threshold: float = 0.5) -> list[Found]:
     }  # fmt: skip
     for s in reader.surfaces.values():  # a full name seen once can still connect "Emma" and "Miss Woodhouse"
         n = parse(s.text)
-        if s.text not in people and n.given and n.first in people and s.count >= 1:
-            if any(parse(f).surname == n.surname for f in people if f != s.text and parse(f).titles):
-                people[s.text] = s
+        linked = any(parse(f).surname == n.surname for f in people if f != s.text and parse(f).titles)
+        if s.text not in people and n.given and n.first in people and linked:
+            people[s.text] = s
     groups = _join(book, people)
     out: list[Found] = []
     for forms in groups:
