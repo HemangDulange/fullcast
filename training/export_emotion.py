@@ -31,7 +31,8 @@ def main():
         OneLine(model), (torch.randint(10, 20000, (1, 70)),), str(full), dynamo=False, opset_version=17, input_names=["input_ids"],
         output_names=["emotion", "strength"], dynamic_axes={"input_ids": {1: "tokens"}},
     )  # fmt: skip
-    quantize(full, out / "emotion.onnx")
+    # Ordinary 8-bit conversion changed up to one answer in five; block-wise weights changed none of 60.
+    quantize(full, out / "emotion.onnx", ".")
     AutoTokenizer.from_pretrained(ENCODER).backend_tokenizer.save(str(out / "tokenizer.json"))
     (out / "emotion.json").write_text(json.dumps({"encoder": ENCODER, "temperature": 1.0}, indent=1) + "\n")
     import numpy as np

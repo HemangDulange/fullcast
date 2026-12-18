@@ -15,7 +15,7 @@ dependencies = ["numpy>=1.26"]
 [project.optional-dependencies]
 dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.8", "mypy>=1.11"]
 
-speakers = ["onnxruntime>=1.20", "tokenizers>=0.20,<1"]
+speakers = ["onnxruntime>=1.20", "tokenizers>=0.20,<1", "psutil>=5"]
 training = ["torch", "transformers>=4.48", "onnx", "onnxruntime>=1.20", "scikit-learn", "psutil", "pandas", "pyarrow"]
 
 [project.scripts]
@@ -32,7 +32,8 @@ testpaths = ["tests"]
 addopts = "-q"
 markers = [
   "pdnc: needs the PDNC dataset (fullcast fetch pdnc)",
-  "models: needs downloaded voice models",
+  "models: needs the trained speaker model in models/speaker",
+  "emotion_model: needs the trained emotion model in models/emotion",
   "slow: generates audio or takes more than 20 seconds",
 ]
 

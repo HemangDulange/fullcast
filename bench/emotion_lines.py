@@ -20,6 +20,7 @@ from fullcast.speakers.attribute import chain_weights, decide, model_folder, spo
 from fullcast.speakers.characters import find_characters
 from fullcast.speakers.evidence import Evidence
 from fullcast.speakers.model import SpeakerRanker
+from fullcast.text.model import Book
 
 ROOT = Path(__file__).resolve().parents[1]
 LINES = ROOT / "bench/data/emotion_lines.jsonl"
@@ -38,6 +39,14 @@ def rows(part: str | None = None) -> list[dict]:  # type: ignore[type-arg]
     return [r for r in data if part is None or r["part"] == part]
 
 
+def find(book: Book, row: dict) -> int:  # type: ignore[type-arg]
+    """The quote a labelled line came from, by its words and the narration after it."""
+    same = [q.index for q in book.quotes if q.words(book.text) == row["text"]]
+    if len(same) > 1:
+        same = [i for i in same if line_context(book, i).after[:300] == row["after"]] or same
+    return same[0]
+
+
 def examples(part: str) -> list[Example]:
     """Labelled lines of one part with their run-up. The book is read, never its labels, to get speakers."""
     cache = ROOT / "work" / f"emotion_examples_{part}.json"
@@ -51,8 +60,7 @@ def examples(part: str) -> list[Example]:
             book = load(number)
             index, parts = spoken(book)
             at = {q: i for i, q in enumerate(index)}
-            starts = {q.start: q.index for q in book.quotes}
-            here = [at[starts[r["start"]]] for r in items]
+            here = [at[find(book, r)] for r in items]
             wanted = {j for i in here for j in range(max(0, i - RUN_UP), i + 1)}
             ev = Evidence(book.text, book.paragraphs, parts, find_characters(book))
             decisions = decide(index, ranker.score(ev, only=wanted), {}, chain_weights("found"))

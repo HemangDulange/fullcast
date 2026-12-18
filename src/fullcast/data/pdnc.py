@@ -41,7 +41,7 @@ def fetch() -> Path:
     target = pdnc_dir()
     if not available():
         target.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["git", "clone", "-q", URL, str(target)], check=True)
+        subprocess.run(["git", "clone", "-q", "-c", "core.autocrlf=false", URL, str(target)], check=True)
         subprocess.run(["git", "-C", str(target), "checkout", "-q", COMMIT], check=True)
     return target
 

@@ -1,0 +1,21 @@
+{
+ "lines": 253,
+ "line_alone": {
+  "accuracy": 0.6837944664031621,
+  "macro_f1": 0.6427632037346711
+ },
+ "with_scene": {
+  "accuracy": 0.7193675889328063,
+  "macro_f1": 0.6809175586483993
+ },
+ "settings": {
+  "own": 0.5,
+  "mood": 0.2,
+  "bond": 0.2,
+  "unsure": 0.35,
+  "gain": 1.203,
+  "offset": -0.108
+ },
+ "temperature": 1.0,
+ "strength_error_mean": 0.1176
+}

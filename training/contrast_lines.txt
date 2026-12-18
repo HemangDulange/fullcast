@@ -1,0 +1,65 @@
+# Hand-written by an AI. One verb, different feelings: emotion | strength | before | line | after
+happy | 0.8 | | You are home! Oh, you are really home! | cried the girl, running to meet him.
+happy | 0.8 | | We have won! We have won! | he cried, catching her up in his arms.
+happy | 0.7 | | I have found it at last! | cried the boy, holding up the key.
+happy | 0.8 | | Then you are alive! I always said so! | she cried, flinging her arms round his neck.
+angry | 0.8 | | You have ruined everything! | he cried, striking the table.
+angry | 0.8 | | Get out of my house! | she cried, pointing to the door.
+angry | 0.7 | | How dare you read my letters! | cried the old man, snatching them away.
+sad | 0.8 | | He will never come back, never! | she cried, hiding her face.
+sad | 0.7 | | I have lost them all! | cried the poor woman, sinking down by the grave.
+afraid | 0.8 | | There is something at the window! | cried the child, clinging to her hand.
+afraid | 0.8 | | Run, for pity's sake, run! | he cried, looking over his shoulder.
+surprised | 0.7 | | You! Here! | she cried, dropping the basket.
+surprised | 0.6 | | Is it possible? I thought you were in India! | he cried, and stood still.
+neutral | 0.2 | | The post goes out at six, | he said, looking at the clock.
+neutral | 0.1 | | It is the third door on the left, | she said.
+neutral | 0.2 | | There are twelve of them, | said the clerk, turning a page.
+neutral | 0.2 | | We shall want two horses, | he said, putting on his gloves.
+neutral | 0.2 | | The boat leaves at nine, | said the captain, folding his paper.
+neutral | 0.2 | | Dinner is at eight, | she said, glancing at her watch.
+neutral | 0.2 | | I believe the road turns by the church, | he answered.
+angry | 0.7 | He went white with rage. | You will be sorry for this, | he said.
+angry | 0.6 | | I told you not to touch it, | she said, between her teeth.
+sad | 0.6 | | It does not matter now, | he said, and turned his face to the wall.
+sad | 0.6 | She looked at the empty chair. | He used to sit there, | she said.
+happy | 0.6 | | I have never had such a day in my life, | she said, her face shining.
+happy | 0.5 | | I passed, | he said, trying not to grin.
+afraid | 0.7 | His hands were shaking. | Did you lock the door? | he said.
+afraid | 0.6 | | Do not leave me alone here, | she said, drawing closer.
+surprised | 0.6 | | You mean to tell me he is your brother? | he said, staring.
+tender | 0.6 | | Sleep now; I am here, | she said, smoothing his hair.
+tender | 0.6 | | You have been very brave, my dear, | he said, taking the small hand in his.
+tender | 0.5 | | There, there; it is all over, | said the nurse.
+sarcastic | 0.6 | | Oh, a great help you have been, | she said, picking up the pieces.
+sarcastic | 0.6 | | What a very clever plan, | he said, with a curl of the lip.
+sarcastic | 0.5 | | No doubt the King will send his carriage for you, | said her sister.
+sarcastic | 0.6 | | How good of you to come, only three hours late, | he answered.
+happy | 0.7 | | Come in, come in! The kettle is on and the fire is lit! | called the old woman.
+happy | 0.7 | | It is a boy! | he called up the stairs.
+angry | 0.7 | | Come back here this instant! | called her father.
+afraid | 0.8 | | Help! Is nobody there? | she called into the dark.
+neutral | 0.3 | | The next train is on the other side, | called the porter.
+tender | 0.5 | | Come to me, little one, | she called softly.
+sad | 0.6 | | I shall not see another spring, | he muttered.
+angry | 0.6 | | Meddling fool, | he muttered, and slammed the drawer.
+afraid | 0.6 | | It is coming nearer, | he muttered, backing to the wall.
+sarcastic | 0.5 | | Brave words, | he muttered.
+happy | 0.6 | | With all my heart! | replied the young man, shaking him by both hands.
+angry | 0.6 | | That is no business of yours, | replied the lady, rising.
+sad | 0.6 | | There is nobody left to ask, | replied the girl.
+tender | 0.6 | | Because I love you, | he replied, simply.
+sarcastic | 0.6 | | I am sure your opinion will be of the greatest interest to everybody, | replied his wife.
+neutral | 0.2 | | About forty miles, | replied the driver.
+surprised | 0.6 | | Five hundred pounds? For that? | asked the widow.
+afraid | 0.6 | | Will it hurt? | he asked in a very small voice.
+tender | 0.5 | | Are you cold, my darling? | she asked, and wrapped the shawl about her.
+angry | 0.6 | | And who gave you leave? | he asked, barring the way.
+neutral | 0.2 | | Which way did they go? | asked the constable.
+sad | 0.5 | | Will it always be like this? | she asked, and her voice failed.
+tender | 0.7 | He knelt beside the bed. | I will stay until you sleep. | He kissed her forehead.
+happy | 0.8 | They danced round the table. | The ship is in! The ship is in! |
+angry | 0.8 | He flung the letter into the fire. | Never speak of him to me again! |
+sad | 0.7 | She sat on the step and did not look up. | I only wanted to say good-bye. |
+afraid | 0.7 | The candle went out. | Who is there? | Nobody answered.
+surprised | 0.7 | She opened the box and stared. | But it is empty! |

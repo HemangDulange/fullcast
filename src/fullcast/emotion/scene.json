@@ -1,0 +1,11 @@
+{
+ "weights": {
+  "own": 0.5,
+  "mood": 0.2,
+  "bond": 0.2,
+  "unsure": 0.35,
+  "gain": 1.203,
+  "offset": -0.108
+ },
+ "temperature": 1.0
+}

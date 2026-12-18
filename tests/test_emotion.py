@@ -110,7 +110,7 @@ KNOWN = [
 ]  # fmt: skip
 
 
-@pytest.mark.models
+@pytest.mark.emotion_model
 @pytest.mark.parametrize("text,before,after,want", KNOWN)
 def test_known_failures_are_fixed(text, before, after, want):
     from fullcast.emotion.model import EmotionModel

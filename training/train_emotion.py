@@ -23,7 +23,7 @@ from pathlib import Path
 import checkpoint
 import goemotions
 import torch
-from emotion_data import HELD_OUT_VERBS, OUT
+from emotion_data import HELD_OUT_VERBS, OUT, contrast_lines
 from torch import nn
 from torch.nn import functional as F
 from transformers import AutoModel, AutoTokenizer
@@ -159,11 +159,17 @@ def main():
     ap.add_argument("--encoder", default=ENCODER)
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--lr", type=float, default=2e-5)
+    ap.add_argument("--thin", type=int, default=1, help="use every n-th GoEmotions line")
+    ap.add_argument("--start-from", type=Path, help="weights of an earlier run to continue from")
     ap.add_argument("--probe", type=int, default=0, help="stop after this many steps (speed test)")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(0)
-    data = [json.loads(x) for x in OUT.read_text(encoding="utf-8").splitlines()] + goemotions.rows()
+    data = (
+        [json.loads(x) for x in OUT.read_text(encoding="utf-8").splitlines()]
+        + goemotions.rows()[:: a.thin]
+        + 6 * contrast_lines()
+    )
     tuning = [
         json.loads(x)
         for x in (ROOT / "bench/data/emotion_lines.jsonl").read_text(encoding="utf-8").splitlines()
@@ -183,6 +189,8 @@ def main():
     )
     total = a.epochs * math.ceil(len(data) / a.batch)
     ckpt, step, epoch = a.out / "last", 0, 0
+    if a.start_from:
+        checkpoint.load_weights(a.start_from, model)
     if saved := checkpoint.load(ckpt, model, opt):
         step, epoch = saved["step"], saved["epoch"]
     print(len(data), "lines", dict(counts), total, "steps", flush=True)

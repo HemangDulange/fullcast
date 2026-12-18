@@ -5,6 +5,7 @@ Writes speaker.onnx (8-bit weights), speaker-fp32.onnx (for comparison), tokeniz
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from speaker_model import ENCODER, SpeakerModel, make_tokenizer, marker_ids
 from fullcast.speakers.evidence import FEATURES
 
 
-def quantize(full: Path, target: Path) -> None:
+def quantize(full: Path, target: Path, delicate_part: str = "mlp/Wo") -> None:
     """8-bit weights for everything, in two ways.
 
     The output projections of the feed-forward blocks see inputs with extreme outliers. Quantising those
@@ -31,7 +32,7 @@ def quantize(full: Path, target: Path) -> None:
     model = onnx.load(str(full))
     weights = {i.name for i in model.graph.initializer}
     layers = [n.name for n in model.graph.node if n.op_type == "MatMul" and n.input[1] in weights]
-    delicate = [n for n in layers if "mlp/Wo" in n]
+    delicate = [n for n in layers if re.search(delicate_part, n)]
     config = DefaultWeightOnlyQuantConfig(block_size=128, is_symmetric=True, accuracy_level=4, bits=8)
     q = MatMulNBitsQuantizer(
         model, nodes_to_exclude=[n for n in layers if n not in delicate], algo_config=config

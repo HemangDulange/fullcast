@@ -49,7 +49,7 @@ def main() -> None:
     alone = scores(answer(data, outs, SceneWeights(0, 0, 0, 0)), data)
     tried = []
     for own, mood, bond, unsure in itertools.product(
-        (0, 0.15, 0.3, 0.5), (0, 0.1, 0.2), (0, 0.1, 0.2), (0, 0.3, 0.35, 0.4, 0.45)
+        (0, 0.15, 0.3, 0.5), (0, 0.1, 0.2), (0, 0.1, 0.2), (0.3, 0.35, 0.4, 0.45)
     ):
         s = scores(answer(data, outs, SceneWeights(own, mood, bond, unsure)), data)
         tried.append((s["accuracy"] + s["macro_f1"], own, mood, bond, unsure, s))

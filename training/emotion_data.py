@@ -15,7 +15,7 @@ from pathlib import Path
 
 from fullcast.data.gutenberg import load, path
 from fullcast.emotion import EMOTIONS
-from fullcast.emotion.context import line_context
+from fullcast.emotion.context import find_tag, line_context
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "work" / "emotion_train.jsonl"
@@ -112,6 +112,9 @@ PLAIN = {
     "agree",
     "",
 }
+GLAD = re.compile(
+    r"glad|happy|joy|delight|hurrah|back|home|safe|found|alive|at last|splendid|lovely|thank", re.I
+)
 FEELING = re.compile(
     r"tear|smil|laugh|frown|pale|trembl|eager|bitter|ang|joy|sad|fear|sigh|kiss|heart|passion|cold|warm|sharp|soft|loud|low voice|cry|cri|excite|grave|solemn|hast|quick|blush|flush|red",
     re.I,
@@ -140,6 +143,11 @@ def book_lines(number: int, rng: random.Random):
                 (near + " " + lead)[:0] + m.string[max(0, m.start() - 22) : m.start()],
             ):
                 continue
+            if e == "tender" and "!" in x.text and re.search(r"arms|kiss|hand", m.group(0), re.I):
+                # A hug with an exclamation is often joy, not tenderness. Keep it only when the words say which.
+                if not GLAD.search(x.text):
+                    continue
+                e = "happy"
             yield {
                 **row,
                 "emotion": e,
@@ -154,6 +162,18 @@ def book_lines(number: int, rng: random.Random):
             and rng.random() < 0.10
         ):
             yield {**row, "emotion": "neutral", "cue": "", "strength": 0.2}
+
+
+def contrast_lines() -> list[dict]:
+    out = []
+    for raw in (Path(__file__).parent / "contrast_lines.txt").read_text(encoding="utf-8").splitlines():
+        if not raw or raw.startswith("#"):
+            continue
+        emotion, strength, before, text, after = (x.strip() for x in raw.split("|"))
+        verb, word = find_tag(before, after)
+        out.append({"verb": verb, "word": word, "text": text, "before": before, "after": after, "previous": [], "book": 1,
+                    "emotion": emotion, "cue": "", "strength": float(strength)})  # fmt: skip
+    return out
 
 
 def main():

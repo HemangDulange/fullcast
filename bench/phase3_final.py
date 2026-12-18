@@ -94,6 +94,8 @@ def main() -> int:
         "groups": {},
     }
     for g, idx in groups.items():
+        if not idx:  # only in a rehearsal
+            continue
         sub = [data[i] for i in idx]
         entry: dict[str, object] = {
             "lines": len(idx),
