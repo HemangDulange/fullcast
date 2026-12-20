@@ -45,3 +45,5 @@ One line each, newest at the bottom of its phase.
 
 - **Pushed before phase 10** - Hemang asked for it because his plan was ending; this replaces the earlier no-push rule.
 - **Held-out emotion score left untaken** - he asked for nothing new to be started, and that score can only be taken once.
+- **Windows laptop check recorded as-is** - Windows 10 Home (AMD Ryzen 5 4500U with Radeon Graphics) runs the suite with 116 passed and 1 known failure (`tests/test_scene_chapter20.py::test_the_known_mistakes_are_gone`), and scores about 1 point lower on average on validation novels (`bench/results/windows_check.json`, macro 76.3% vs 77.1% committed). Cause is not confirmed; speaker model, `chain.json`, committed results, and the failing test are left unchanged.
+- **Added `AGENTS.md` with Windows/laptop standing rules** - supersedes conflicting `SPEC.md` rules for this workspace.

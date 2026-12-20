@@ -29,7 +29,18 @@ What works today: `fullcast import BOOK` and `fullcast speakers BOOK`. Nothing e
 | Peak memory, speaker detection on two whole novels | 472 MB and 505 MB | `bench/results/attribution_memory.json` |
 | Emotion, **253 tuning lines** | 71.9% accuracy, 0.681 macro F1 | `bench/results/phase3_tuning.json` |
 
-The emotion figure is from the lines the settings were chosen on, so it is too optimistic. Do not quote it as the result. Every number was measured on a 2-core Linux machine. **Nothing has ever been run on Windows or on the target laptop.**
+The emotion figure is from the lines the settings were chosen on, so it is too optimistic. Do not quote it as the result. Those figures were measured on a 2-core Linux machine.
+
+Windows now works on the target laptop (Windows 10 Home, AMD Ryzen 5 4500U with Radeon Graphics, no GPU, 8 GB RAM). Measured there with `bench/laptop_check.py` (saved in `bench/results/windows_check.json`, same model `b88a0cd7`):
+
+| Validation novel | Windows laptop | Committed (Linux) |
+|---|---|---|
+| `ARoomWithAView` | 70.6% | 70.3% |
+| `Persuasion` | 77.0% | 79.3% |
+| `PrideAndPrejudice` | 74.2% | 75.5% |
+| `WhereAngelsFearToTread` | 83.2% | 83.5% |
+
+On average (macro) the speaker model scores about 0.9 point lower on this laptop (76.3% vs 77.1%; micro 75.2% vs 75.8%). The cause is not confirmed.
 
 ## Set up on Windows 10 (PowerShell)
 
@@ -105,7 +116,7 @@ $env:PYTHONUTF8 = "1"
 .\.venv\Scripts\mypy.exe
 ```
 
-Expected with PDNC and both models in place: **117 passed**, lint and types clean. Without PDNC or the models, the tests that need them are skipped and say why.
+Expected with PDNC and both models in place: **117 passed** on Linux, lint and types clean. On the Windows laptop, **116 passed and 1 failed** (`tests/test_scene_chapter20.py::test_the_known_mistakes_are_gone` is a known failure there; cause not confirmed). Without PDNC or the models, the tests that need them are skipped and say why.
 
 Try it on a book (this downloads Pride and Prejudice):
 
@@ -137,8 +148,8 @@ curl.exe -L -o models\judge\voxceleb_resnet34_LM.onnx https://huggingface.co/Wes
 
 ## Known problems
 
-1. **Windows is untested.** Likely trouble spots are paths, text encoding and the peak-memory reading (`src/fullcast/memory.py` has a Windows branch that has never run).
-2. **8-bit models on the laptop are untested.** The Ryzen 5 4500U has AVX2 but not VNNI, and 8-bit results can differ there. Run `bench\phase2_validate.py` on the validation novels and compare with `bench/results/phase2_validation.json`. If it is clearly lower, use the full-precision file or a different conversion.
+1. **Windows now works, with a small speaker-score drop.** On the target laptop (Windows 10 Home, AMD Ryzen 5 4500U with Radeon Graphics), `pytest` gives 116 passed and 1 failed, `ruff` and `mypy` are clean, and `bench/results/windows_check.json` shows the speaker model scoring about 1 point lower on average (macro 76.3% vs 77.1% committed on Linux; micro 75.2% vs 75.8%). `tests/test_scene_chapter20.py::test_the_known_mistakes_are_gone` is a known failure on this laptop. The cause is not confirmed.
+2. **8-bit models on the laptop.** Measured for the speaker model only (`bench/results/windows_check.json`). The emotion model has not yet been checked on this laptop. If you want to compare full-precision files later, do not overwrite the committed results or tune against test sets.
 3. **The three known emotion failures pass, but that is weak evidence.** "You came back!" still failed after the first training run. The rule for hugs was then corrected, and 64 hand-written lines were added, some of them close to that sentence (`training/contrast_lines.txt`). Only the held-out lines can show whether the model generalises.
 4. **The retrained emotion model is a trade.** On tuning lines it is slightly worse than the first one line by line (68.4% against 69.2%) and better with the scene step (71.9% against 70.4%). It was kept because it passes all three known failures. With 253 lines these differences are small.
 5. **Emotion labels were made by an AI** (Claude), not by people. The docs must say so wherever emotion results appear.

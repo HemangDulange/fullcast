@@ -1,0 +1,36 @@
+{
+ "machine": {
+  "os": "Microsoft Windows 10 Home",
+  "processor": "AMD Ryzen 5 4500U with Radeon Graphics",
+  "python": "3.12.10"
+ },
+ "model_sha256": "b88a0cd7aff589747b6c730db3f47a277c62e6f011d4660d135818d7a1b3c06b",
+ "committed_model_sha256": "b88a0cd7aff589747b6c730db3f47a277c62e6f011d4660d135818d7a1b3c06b",
+ "note": "Validation novels scored with annotated cast and committed chain weights via bench/laptop_check.py. Cause of the difference from committed Linux results is not confirmed.",
+ "per_novel": {
+  "ARoomWithAView": {
+   "windows": 0.7056,
+   "committed_linux": 0.7026,
+   "delta": 0.003
+  },
+  "Persuasion": {
+   "windows": 0.7705,
+   "committed_linux": 0.793,
+   "delta": -0.0225
+  },
+  "PrideAndPrejudice": {
+   "windows": 0.7425,
+   "committed_linux": 0.7551,
+   "delta": -0.0126
+  },
+  "WhereAngelsFearToTread": {
+   "windows": 0.8317,
+   "committed_linux": 0.8347,
+   "delta": -0.003
+  }
+ },
+ "micro_all": 0.7521,
+ "committed_micro_all": 0.7578,
+ "macro_all": 0.7626,
+ "committed_macro_all": 0.7713
+}
