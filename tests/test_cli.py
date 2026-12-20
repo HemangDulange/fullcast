@@ -24,3 +24,11 @@ def test_speakers_explains_a_missing_model(tmp_path, capsys, monkeypatch):
     f.write_text("“Yes,” said Tom Reed.", encoding="utf-8")
     assert main(["speakers", str(f)]) == 1
     assert "model is missing" in capsys.readouterr().err
+
+
+def test_emotions_explains_a_missing_model(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("FULLCAST_MODELS", str(tmp_path))
+    f = tmp_path / "b.txt"
+    f.write_text("“Yes,” said Tom Reed.", encoding="utf-8")
+    assert main(["emotions", str(f)]) == 1
+    assert "model is missing" in capsys.readouterr().err

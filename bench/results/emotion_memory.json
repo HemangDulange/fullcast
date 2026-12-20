@@ -1,0 +1,17 @@
+{
+ "machine": "6 cores, AMD64, Windows (AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD)",
+ "books": {
+  "WhereAngelsFearToTread": {
+   "lines": 969,
+   "words": 50138,
+   "seconds": 150.6,
+   "peak_mb": 653
+  },
+  "PrideAndPrejudice": {
+   "lines": 1313,
+   "words": 121798,
+   "seconds": 260.8,
+   "peak_mb": 654
+  }
+ }
+}

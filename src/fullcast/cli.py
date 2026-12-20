@@ -1,4 +1,4 @@
-"""Command line: ``fullcast import BOOK``, ``fullcast speakers BOOK`` and ``fullcast fetch pdnc``."""
+"""Command line: ``fullcast import BOOK``, ``fullcast speakers BOOK``, ``fullcast emotions BOOK`` and ``fullcast fetch pdnc``."""
 
 from __future__ import annotations
 
@@ -26,6 +26,9 @@ def main(argv: list[str] | None = None) -> int:
     who = sub.add_parser("speakers", help="work out who says every line and write a CSV file")
     who.add_argument("book", type=Path)
     who.add_argument("--out", type=Path, help="CSV file (default: next to the book)")
+    feel = sub.add_parser("emotions", help="work out how every line is spoken and write a CSV file")
+    feel.add_argument("book", type=Path)
+    feel.add_argument("--out", type=Path, help="CSV file (default: next to the book)")
     fetch = sub.add_parser("fetch", help="download a dataset")
     fetch.add_argument("what", choices=["pdnc"])
     a = ap.parse_args(argv)
@@ -44,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if a.command == "speakers":
         return _speakers(book, a.out or a.book.with_suffix(".speakers.csv"))
+    if a.command == "emotions":
+        return _emotions(book, a.out or a.book.with_suffix(".emotions.csv"))
     kinds = Counter(q.kind for q in book.quotes)
     print(f"{book.title} - {book.author}")
     print(
@@ -72,6 +77,49 @@ def _speakers(book: Book, out: Path) -> int:
     counts = Counter(names[d.speaker] for d in result.decisions if d.speaker is not None)
     print(f"{len(result.decisions)} lines, {len(counts)} speakers, written to {out}")
     for name, n in counts.most_common(12):
+        print(f"{n:6} {name}")
+    return 0
+
+
+def _emotions(book: Book, out: Path) -> int:
+    from fullcast.emotion.model import EmotionModel
+    from fullcast.emotion.read import emotion_folder, read_emotions
+    from fullcast.speakers.attribute import attribute, model_folder, spoken
+    from fullcast.speakers.model import SpeakerRanker
+
+    if not (emotion_folder() / "emotion.onnx").exists():
+        print(f"The emotion model is missing from {emotion_folder()}", file=sys.stderr)
+        return 1
+    if (model_folder() / "speaker.onnx").exists():
+        result = attribute(book, SpeakerRanker(model_folder()))
+        quotes = list(result.quotes)
+        speakers: list[int | None] = [d.speaker for d in result.decisions]
+        names = {p.id: p.name for p in result.people}
+    else:
+        quotes, _ = spoken(book)
+        speakers = [None] * len(quotes)
+        names = {}
+    feelings = read_emotions(book, quotes, speakers, EmotionModel(emotion_folder()))
+    with out.open("w", encoding="utf-8-sig", newline="") as fh:  # the mark makes Excel read it as UTF-8
+        rows = csv.writer(fh)
+        rows.writerow(["chapter", "line", "speaker", "emotion", "strength", "confidence", "text"])
+        for i, sp, f in zip(quotes, speakers, feelings, strict=True):
+            q = book.quotes[i]
+            speaker = "" if sp is None else names.get(sp, "")
+            rows.writerow(
+                [
+                    q.chapter + 1,
+                    i + 1,
+                    speaker,
+                    f.emotion,
+                    f"{f.strength:.2f}",
+                    f"{f.confidence:.2f}",
+                    q.words(book.text),
+                ]
+            )
+    counts = Counter(f.emotion for f in feelings)
+    print(f"{len(feelings)} lines, written to {out}")
+    for name, n in counts.most_common():
         print(f"{n:6} {name}")
     return 0
 

@@ -72,7 +72,7 @@ def render() -> str:
     t = r["speakers"]["test"]
     for novel in t["nearest_name"]["per_novel"]:
         out.append(f"| {novel} | " + " | ".join(pct(t[k]["per_novel"][novel]["all"]) for k in NAMES) + " |")
-    out += ["", *speakers()]
+    out += ["", *speakers(), "", *emotions()]
     return "\n".join(out) + "\n"
 
 
@@ -184,6 +184,101 @@ def speakers() -> list[str]:
         f"| {n} | {b['words']} | {b['lines']} | {b['peak_mb']} MB | {b['seconds'] / 60:.1f} min |"
         for n, b in mem["books"].items()
     ]
+    return out
+
+
+def emotions() -> list[str]:
+    """Phase 3: the trained emotion model on the held-out novels and held-out verbs."""
+    path = ROOT / "bench/results/phase3_test.json"
+    if not path.exists():
+        return []
+    r = json.loads(path.read_text(encoding="utf-8"))
+    labels = {
+        "fullcast": "**Fullcast**",
+        "fullcast_line_alone": "Fullcast, line alone (no scene step)",
+        "MoritzLaurer/deberta-v3-base-zeroshot-v2.0": "DeBERTa zero-shot (`MoritzLaurer/deberta-v3-base-zeroshot-v2.0`)",
+        "j-hartmann/emotion-english-distilroberta-base": "j-hartmann (`j-hartmann/emotion-english-distilroberta-base`)",
+    }
+    group_titles = {
+        "held_out_novels": "Held-out novels",
+        "held_out_verbs": "Held-out verbs",
+        "no_verb": "Lines with no speech verb",
+    }
+    out = [
+        "## Emotion model (phase 3)",
+        "",
+        f"Scored once, on {r['date']}, on the target Windows 10 laptop (AMD Ryzen 5 4500U with Radeon Graphics), after the model and scene settings were frozen. **Labels were {r['labels']}.**",
+        "",
+    ]
+    for g, title in group_titles.items():
+        if g not in r["groups"]:
+            continue
+        entry = r["groups"][g]
+        out += [
+            f"### {title} ({entry['lines']} lines, {entry['novels']} novels)",
+            "",
+            "| Method | Accuracy | 95% interval | Macro F1 |",
+            "|---|---|---|---|",
+        ]
+        for k, name in labels.items():
+            v = entry["methods"][k]
+            out.append(f"| {name} | {pct(v['accuracy'])} | {ci(v['interval95'])} | {v['macro_f1']:.3f} |")
+        out += [
+            "",
+            "95% interval for Fullcast's accuracy gain over each baseline:",
+            "",
+            "| Baseline | Gain 95% interval (percentage points) |",
+            "|---|---|",
+        ]
+        for k, pair in entry["gains"].items():
+            out.append(f"| {labels[k]} | {100 * pair[0]:+.1f} to {100 * pair[1]:+.1f} |")
+        out.append("")
+    main_pe = r["groups"]["held_out_novels"]["methods"]["fullcast"]["per_emotion"]
+    out += [
+        "### Every emotion separately (held-out novels, Fullcast)",
+        "",
+        "| Emotion | Lines | Precision | Recall | F1 |",
+        "|---|---|---|---|---|",
+    ]
+    for emo, v in main_pe.items():
+        out.append(f"| {emo} | {v['lines']} | {pct(v['precision'])} | {pct(v['recall'])} | {v['f1']:.3f} |")
+    swap = r["verb_swap"]
+    out += [
+        "",
+        '### Swapping the speech verb for "said"',
+        "",
+        f'On {swap["lines"]} lines where the speech verb could be replaced with "said", Fullcast kept the same emotion on **{pct(swap["same_answer"])}** of lines, and on **{pct(swap["same_answer_when_clear"])}** of the {swap["clear_lines"]} clear lines ({swap["clear_means"]}).',
+        "",
+    ]
+    c = r["confidence"]
+    out += [
+        "### How accurate the confidence scores are (held-out novels)",
+        "",
+        f"Calibration error (ECE): **{100 * c['ece']:.1f} points**. Brier score: **{c['brier']:.3f}**. Mean strength error: **{r['strength_error_mean']:.3f}**.",
+        "",
+        "| Stated confidence | Lines | Average stated | Actually right |",
+        "|---|---|---|---|",
+    ]
+    out += [
+        f"| {100 * b['from']:.0f} to {100 * b['to']:.0f}% | {b['lines']} | {pct(b['confidence'])} | {pct(b['accuracy'])} |"
+        for b in c["bins"]
+    ]
+    mem_path = ROOT / "bench/results/emotion_memory.json"
+    if mem_path.exists():
+        mem = json.loads(mem_path.read_text(encoding="utf-8"))
+        out += [
+            "",
+            "### Memory and speed",
+            "",
+            f"Whole books in a fresh process on {mem['machine']} without a GPU.",
+            "",
+            "| Book | Words | Lines | Peak memory | Time |",
+            "|---|---|---|---|---|",
+        ]
+        out += [
+            f"| {n} | {b['words']} | {b['lines']} | {b['peak_mb']} MB | {b['seconds'] / 60:.1f} min |"
+            for n, b in mem["books"].items()
+        ]
     return out
 
 

@@ -40,6 +40,9 @@ One line each, newest at the bottom of its phase.
 - **The rule for hugs was corrected and 64 contrast lines were written** - "You came back!" was read as tender; a short second training run fixed it. Some contrast lines resemble that sentence, so the known-failure tests alone prove little.
 - **The second model was kept** - 71.9 against 70.4 percent on tuning lines with the scene step, and all three known failures pass. The best save is from step 800 of 1748.
 - **Memory is read from this process only** - the old reading also counted the program that started it, so the memory test failed when run after the emotion tests.
+- **Held-out emotion score taken once on the Windows laptop and kept as-is** - `bench/results/phase3_test.json` (AI-made labels). Beat both baselines on held-out novels (58.3% vs 47.0% DeBERTa, 40.0% j-hartmann) and no-verb lines (70.1% vs 39.1%, 33.3%), and missed accuracy vs DeBERTa on held-out verbs (62.2% vs 64.4%; macro F1 0.587 vs 0.578). Not retuned.
+- **`fullcast emotions BOOK` runs speaker attribution when the speaker model is available** - lets the scene step track speakers; falls back to unset speakers if the speaker model is absent.
+- **Emotion memory measured in a fresh process per book via `bench/emotion_memory.py`** - matches the speaker memory benchmark pattern; both whole books fit under 700 MB (653 MB and 654 MB).
 
 ## Handoff
 

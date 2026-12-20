@@ -128,3 +128,98 @@ Whole books in a fresh process, finding their own cast, on 2 cores, x86_64, Linu
 |---|---|---|---|---|
 | WhereAngelsFearToTread | 50138 | 969 | 472 MB | 4.4 min |
 | PrideAndPrejudice | 121798 | 1313 | 505 MB | 8.1 min |
+
+## Emotion model (phase 3)
+
+Scored once, on 2026-12-20, on the target Windows 10 laptop (AMD Ryzen 5 4500U with Radeon Graphics), after the model and scene settings were frozen. **Labels were made by an AI (Claude) before tuning.**
+
+### Held-out novels (400 lines, 12 novels)
+
+| Method | Accuracy | 95% interval | Macro F1 |
+|---|---|---|---|
+| **Fullcast** | 58.2% | 51.5 to 64.9% | 0.533 |
+| Fullcast, line alone (no scene step) | 59.8% | 52.9 to 66.8% | 0.546 |
+| DeBERTa zero-shot (`MoritzLaurer/deberta-v3-base-zeroshot-v2.0`) | 47.0% | 40.1 to 54.2% | 0.456 |
+| j-hartmann (`j-hartmann/emotion-english-distilroberta-base`) | 40.0% | 33.8 to 46.8% | 0.284 |
+
+95% interval for Fullcast's accuracy gain over each baseline:
+
+| Baseline | Gain 95% interval (percentage points) |
+|---|---|
+| j-hartmann (`j-hartmann/emotion-english-distilroberta-base`) | +10.0 to +26.1 |
+| DeBERTa zero-shot (`MoritzLaurer/deberta-v3-base-zeroshot-v2.0`) | +2.0 to +20.3 |
+
+### Held-out verbs (90 lines, 19 novels)
+
+| Method | Accuracy | 95% interval | Macro F1 |
+|---|---|---|---|
+| **Fullcast** | 62.2% | 46.6 to 76.2% | 0.587 |
+| Fullcast, line alone (no scene step) | 62.2% | 47.3 to 76.0% | 0.611 |
+| DeBERTa zero-shot (`MoritzLaurer/deberta-v3-base-zeroshot-v2.0`) | 64.4% | 50.8 to 77.8% | 0.578 |
+| j-hartmann (`j-hartmann/emotion-english-distilroberta-base`) | 47.8% | 35.3 to 60.6% | 0.362 |
+
+95% interval for Fullcast's accuracy gain over each baseline:
+
+| Baseline | Gain 95% interval (percentage points) |
+|---|---|
+| j-hartmann (`j-hartmann/emotion-english-distilroberta-base`) | -1.2 to +30.9 |
+| DeBERTa zero-shot (`MoritzLaurer/deberta-v3-base-zeroshot-v2.0`) | -16.0 to +10.9 |
+
+### Lines with no speech verb (87 lines, 10 novels)
+
+| Method | Accuracy | 95% interval | Macro F1 |
+|---|---|---|---|
+| **Fullcast** | 70.1% | 58.8 to 81.0% | 0.627 |
+| Fullcast, line alone (no scene step) | 70.1% | 58.4 to 81.0% | 0.617 |
+| DeBERTa zero-shot (`MoritzLaurer/deberta-v3-base-zeroshot-v2.0`) | 39.1% | 27.0 to 54.6% | 0.430 |
+| j-hartmann (`j-hartmann/emotion-english-distilroberta-base`) | 33.3% | 17.4 to 50.0% | 0.241 |
+
+95% interval for Fullcast's accuracy gain over each baseline:
+
+| Baseline | Gain 95% interval (percentage points) |
+|---|---|
+| j-hartmann (`j-hartmann/emotion-english-distilroberta-base`) | +20.0 to +53.7 |
+| DeBERTa zero-shot (`MoritzLaurer/deberta-v3-base-zeroshot-v2.0`) | +11.5 to +49.0 |
+
+### Every emotion separately (held-out novels, Fullcast)
+
+| Emotion | Lines | Precision | Recall | F1 |
+|---|---|---|---|---|
+| neutral | 142 | 62.5% | 63.4% | 0.629 |
+| angry | 75 | 76.6% | 65.3% | 0.705 |
+| sad | 44 | 61.0% | 56.8% | 0.588 |
+| happy | 39 | 46.6% | 69.2% | 0.557 |
+| afraid | 44 | 57.7% | 34.1% | 0.429 |
+| surprised | 25 | 35.5% | 44.0% | 0.393 |
+| tender | 17 | 38.9% | 41.2% | 0.400 |
+| sarcastic | 14 | 50.0% | 64.3% | 0.562 |
+
+### Swapping the speech verb for "said"
+
+On 346 lines where the speech verb could be replaced with "said", Fullcast kept the same emotion on **85.8%** of lines, and on **92.7%** of the 247 clear lines (confidence of at least 0.6 before the swap).
+
+### How accurate the confidence scores are (held-out novels)
+
+Calibration error (ECE): **14.3 points**. Brier score: **0.240**. Mean strength error: **0.136**.
+
+| Stated confidence | Lines | Average stated | Actually right |
+|---|---|---|---|
+| 0 to 10% | 10 | 4.3% | 10.0% |
+| 10 to 20% | 5 | 14.6% | 20.0% |
+| 20 to 30% | 9 | 24.3% | 22.2% |
+| 30 to 40% | 18 | 37.1% | 33.3% |
+| 40 to 50% | 37 | 44.2% | 40.5% |
+| 50 to 60% | 32 | 55.1% | 43.8% |
+| 60 to 70% | 38 | 65.2% | 50.0% |
+| 70 to 80% | 42 | 74.9% | 61.9% |
+| 80 to 90% | 89 | 86.2% | 69.7% |
+| 90 to 100% | 120 | 93.1% | 72.5% |
+
+### Memory and speed
+
+Whole books in a fresh process on 6 cores, AMD64, Windows (AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD) without a GPU.
+
+| Book | Words | Lines | Peak memory | Time |
+|---|---|---|---|---|
+| WhereAngelsFearToTread | 50138 | 969 | 653 MB | 2.5 min |
+| PrideAndPrejudice | 121798 | 1313 | 654 MB | 4.3 min |

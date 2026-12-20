@@ -10,12 +10,12 @@ Read in this order: this file, [SPEC.md](SPEC.md) (the full brief and its standi
 |---|---|
 | 1. Books and data | **Finished** |
 | 2. Who said it | **Finished.** The test novels have been scored once. Never tune against that result |
-| 3. How they feel | **Half done.** Model trained and tuned. The held-out score has **not** been taken, so there is no proof yet that it meets its target |
+| 3. How they feel | **Finished.** Scored once on the Windows laptop (`bench/results/phase3_test.json`, AI-made labels). Beat both baselines on held-out novels and no-verb lines; missed accuracy vs DeBERTa on held-out verbs (62.2% vs 64.4%). Never tune against that result |
 | 4. Casting | **Code only.** Written, never run, no tests |
 | 5. Narration | **Code only,** except text expansion (`speech/spoken.py`), which is tested. No audio has been made from a book |
 | 6 to 10 | **Not started** |
 
-What works today: `fullcast import BOOK` and `fullcast speakers BOOK`. Nothing else is reachable from the command line. There is no audiobook, app, demo, licence file, GitHub Actions workflow or release yet.
+What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, and `fullcast emotions BOOK`. Nothing else is reachable from the command line. There is no audiobook, app, demo, licence file, GitHub Actions workflow or release yet.
 
 ### Measured results
 
@@ -27,7 +27,10 @@ What works today: `fullcast import BOOK` and `fullcast speakers BOOK`. Nothing e
 | NovelGraph, cast given / own cast | 67.4% / 57.5% | same file |
 | Nearest name | 47.2% | same file |
 | Peak memory, speaker detection on two whole novels | 472 MB and 505 MB | `bench/results/attribution_memory.json` |
-| Emotion, **253 tuning lines** | 71.9% accuracy, 0.681 macro F1 | `bench/results/phase3_tuning.json` |
+| Emotion, **held-out novels (400 lines, AI-made labels)** | **58.3%** accuracy (95% CI 51.5 to 64.9%), 0.533 macro F1 vs 47.0% DeBERTa and 40.0% j-hartmann | `bench/results/phase3_test.json` (Windows laptop) |
+| Emotion, **held-out verbs (90 lines, AI-made labels)** | **62.2%** accuracy (0.587 macro F1) vs 64.4% DeBERTa and 47.8% j-hartmann | `bench/results/phase3_test.json` (Windows laptop) |
+| Emotion, **peak memory on two whole novels** | 653 MB and 654 MB | `bench/results/emotion_memory.json` (Windows laptop) |
+| Emotion, **253 tuning lines** | 71.9% accuracy, 0.681 macro F1 (Linux tuning) | `bench/results/phase3_tuning.json` |
 
 The emotion figure is from the lines the settings were chosen on, so it is too optimistic. Do not quote it as the result. Those figures were measured on a 2-core Linux machine.
 
@@ -153,7 +156,7 @@ curl.exe -L -o models\judge\voxceleb_resnet34_LM.onnx https://huggingface.co/Wes
 3. **The three known emotion failures pass, but that is weak evidence.** "You came back!" still failed after the first training run. The rule for hugs was then corrected, and 64 hand-written lines were added, some of them close to that sentence (`training/contrast_lines.txt`). Only the held-out lines can show whether the model generalises.
 4. **The retrained emotion model is a trade.** On tuning lines it is slightly worse than the first one line by line (68.4% against 69.2%) and better with the scene step (71.9% against 70.4%). It was kept because it passes all three known failures. With 253 lines these differences are small.
 5. **Emotion labels were made by an AI** (Claude), not by people. The docs must say so wherever emotion results appear.
-6. **The emotion model's memory has not been measured.** It needs the same test as the speaker model. Target: whole app under 700 MB in Low Memory mode and 1.2 GB in Fast mode.
+6. **The emotion model's memory is close to the limit.** Measured on the Windows laptop (`bench/results/emotion_memory.json`): 653 MB (`WhereAngelsFearToTread`) and 654 MB (`PrideAndPrejudice`), both under the 700 MB Low Memory limit with modest headroom.
 7. **Speaker weak spots:** unattributed lines (67.2%), and a character with two unrelated names can become two people.
 8. **Training needs memory.** It was killed several times on 8 GB until the word table and lowest layers were frozen. Do not run anything else beside it. On the laptop, use a free cloud notebook instead.
 9. **Trained models have no home yet.** The plan is to attach the zips to a GitHub release and add `fullcast fetch models`.
@@ -171,14 +174,14 @@ curl.exe -L -o models\judge\voxceleb_resnet34_LM.onnx https://huggingface.co/Wes
 
 ## Task list
 
-### Phase 3. How they feel (nearly there)
+### Phase 3. How they feel (finished)
 
-- [ ] Run `.\.venv\Scripts\python.exe bench\phase3_final.py --rehearse`. It uses tuning lines only and must run without errors. It downloads the novels it needs from Project Gutenberg.
-- [ ] Commit, so the model and settings are frozen. Then run `bench\phase3_final.py` **once**. It writes `bench/results/phase3_test.json`.
-- [ ] Targets to beat, in `bench/results/emotion_baselines.json`: 47.0% (zero-shot DeBERTa) and 40.0% (j-hartmann) on held-out novels; 65.0% and 47.5% on held-out verbs. If a target is missed, report it.
-- [ ] Add an emotion section to `bench/report.py`: every emotion separately, the "said" swap, confidence.
-- [ ] Write `docs/EMOTION.md`, with the AI labelling stated clearly.
-- [ ] Add a memory test for the emotion model, and an `emotions` command.
+- [x] Run `.\.venv\Scripts\python.exe bench\phase3_final.py --rehearse`. Passed with no errors.
+- [x] Commit, so the model and settings are frozen. Then run `bench\phase3_final.py` **once**. Wrote `bench/results/phase3_test.json`.
+- [x] Compared against `bench/results/emotion_baselines.json`: beat both on held-out novels (58.3% vs 47.0% DeBERTa, 40.0% j-hartmann) and no-verb lines (70.1% vs 39.1%, 33.3%); **missed** accuracy vs DeBERTa on held-out verbs (62.2% vs 64.4%).
+- [x] Added emotion section to `bench/report.py` and regenerated `docs/BENCHMARKS.md`.
+- [x] Wrote `docs/EMOTION.md`, with the AI labelling and Windows measurement stated clearly.
+- [x] Added a memory test for the emotion model (`bench/emotion_memory.py`, `bench/results/emotion_memory.json`, `tests/test_memory.py`) and the `emotions` CLI command.
 
 To retrain from nothing: download the 101 Gutenberg books in `training/gutenberg_ids.txt` with `fullcast.data.gutenberg.fetch`, put GoEmotions' "simplified" `train.parquet` in `external/goemotions/`, then run `train_emotion.py --out work/emotion --epochs 2`, then `train_emotion.py --out work/emotion2 --epochs 1 --lr 1e-5 --thin 3 --start-from work/emotion/best`, then `export_emotion.py work/emotion2/best models/emotion`, then `bench/phase3_tune.py`.
 

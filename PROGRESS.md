@@ -2,7 +2,7 @@
 
 - [x] Phase 1. Books and data
 - [x] Phase 2. Who said it
-- [ ] Phase 3. How they feel - **half done**: model trained and tuned, held-out score not taken, docs not written
+- [x] Phase 3. How they feel - **finished** (measured on Windows laptop; missed accuracy target vs DeBERTa on held-out verbs: 62.2% vs 64.4%)
 - [ ] Phase 4. Casting - **code only**: never run, no tests
 - [ ] Phase 5. Narration - **code only**: text expansion is tested, the rest is not; no audiobook has been made
 - [ ] Phase 6. Strong emotion - not started
@@ -16,6 +16,7 @@
 Work stopped here on purpose and was handed over. [HANDOFF.md](HANDOFF.md) has the setup, the known problems and a task list for each phase.
 
 - The test novels have been scored once (`bench/results/phase2_test.json`). Never tune against that result.
-- The held-out emotion lines have **never** been scored with Fullcast's model. Rehearse, commit, then score once.
-- The trained models are not in git. Hemang has them as zip files.
-- The code was pushed at his request before phase 10. Nothing has been released, tagged or published.
+- The held-out emotion lines have been scored once (`bench/results/phase3_test.json`, Windows 10 laptop, AI-made labels). Never retrain or retune against that result.
+- Fullcast beat both baselines on held-out novels (58.3% vs 47.0% DeBERTa and 40.0% j-hartmann) and no-verb lines (70.1% vs 39.1% and 33.3%), and missed accuracy on held-out verbs vs DeBERTa (62.2% vs 64.4%; macro F1 0.587 vs 0.578).
+- Emotion peak memory measured on Windows laptop (`bench/results/emotion_memory.json`): 653 MB and 654 MB (under 700 MB limit).
+- Next phase is Phase 4 (Casting).
