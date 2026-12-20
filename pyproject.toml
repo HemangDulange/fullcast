@@ -16,6 +16,7 @@ dependencies = ["numpy>=1.26"]
 dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.8", "mypy>=1.11"]
 
 speakers = ["onnxruntime>=1.20", "tokenizers>=0.20,<1", "psutil>=5"]
+speech = ["onnxruntime>=1.20", "misaki", "num2words", "spacy", "soundfile", "pyworld", "kaldi-native-fbank", "scipy"]
 training = ["torch", "transformers>=4.48", "onnx", "onnxruntime>=1.20", "scikit-learn", "psutil", "pandas", "pyarrow"]
 
 [project.scripts]
@@ -34,6 +35,8 @@ markers = [
   "pdnc: needs the PDNC dataset (fullcast fetch pdnc)",
   "models: needs the trained speaker model in models/speaker",
   "emotion_model: needs the trained emotion model in models/emotion",
+  "g2p_model: needs the trained spelling-to-sound model in models/g2p",
+  "kokoro_model: needs the split Kokoro model files in models/kokoro",
   "slow: generates audio or takes more than 20 seconds",
 ]
 

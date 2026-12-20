@@ -51,6 +51,14 @@ One line each, newest at the bottom of its phase.
 - **`fullcast cast` reuses an existing `cast.json` when `--earlier` is omitted** - enforces the spec rule that a saved cast never changes by itself.
 - **Casting benchmark uses PDNC validation novels and 200 seeded random casts per novel** - never opens test novels; reports conversation-weighted WeSpeaker distance and unique major voices (`bench/results/phase4_casting.json`).
 
+## Phase 5 (first half, in progress)
+
+- **Used existing `models/g2p` trained on Kaggle instead of retraining** - `models/g2p/g2p.json` reports 72.1% words right and 5.3% sound error rate on 4,000 held-out words (epoch 8, 113.6 min).
+- **Split Kokoro `fp32` ONNX into `plan-fp32.onnx` and `render-fp32.onnx` locally** - completes all four cut model files for Low Memory (`int8`) and Fast (`fp32`) modes.
+- **Added `g2p_model` and `kokoro_model` pytest markers in `tests/conftest.py`** - lets pause tests run when local models are present and skip cleanly with instructions when absent.
+- **Saved first end-to-end chapter render to `work/pride_ch1.flac` (gitignored)** - keeps generated audio out of git while letting the user listen locally; Phase 5 stays unchecked until the second half is done.
+- **Fixed leading quote-mark bug in `speech/script.py` tag pause detection** - `y.text[:1].islower()` saw the closing quote mark `”` instead of the first letter of tags like `"Wait!" she cried.`, so it now strips leading quote marks and spaces first.
+
 ## Handoff
 
 - **Pushed before phase 10** - Hemang asked for it because his plan was ending; this replaces the earlier no-push rule.

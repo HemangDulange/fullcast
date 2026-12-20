@@ -167,7 +167,7 @@ def make_script(
             for x, y in zip(pieces[before:], pieces[before + 1 :], strict=False):
                 if x.kind == "speech" and y.kind == "narration":
                     # Between a line and its tag: hardly any gap, whatever mark the line ends with.
-                    tagged = y.text[:1].islower() or x.text.rstrip("_”’\"'")[-1:] == ","
+                    tagged = y.text.lstrip("_”’\"' ")[:1].islower() or x.text.rstrip("_”’\"'")[-1:] == ","
                     x.pause = AFTER_TAG_COMMA if tagged else SENTENCE
                 elif x.kind == "narration" and y.kind == "speech" and x.text[-1:] in ",:—-":
                     x.pause = IN_SENTENCE

@@ -12,7 +12,7 @@ Read in this order: this file, [SPEC.md](SPEC.md) (the full brief and its standi
 | 2. Who said it | **Finished.** The test novels have been scored once. Never tune against that result |
 | 3. How they feel | **Finished.** Scored once on the Windows laptop (`bench/results/phase3_test.json`, AI-made labels). Beat both baselines on held-out novels and no-verb lines; missed accuracy vs DeBERTa on held-out verbs (62.2% vs 64.4%). Never tune against that result |
 | 4. Casting | **Finished.** 122-voice bank measured (`src/fullcast/casting/voice_bank.json`), tested (`tests/test_casting.py`), `fullcast cast` CLI added, benchmarked on validation novels (`bench/results/phase4_casting.json`) |
-| 5. Narration | **Code only,** except text expansion (`speech/spoken.py`), which is tested. No audio has been made from a book |
+| 5. Narration | **In progress (first half done).** g2p trained on Kaggle (72.1% words right, 5.3% sound error rate), all 4 cut Kokoro files ready, `speech` group in `pyproject.toml`, *Pride and Prejudice* ch 1 narrated end-to-end (`work/pride_ch1.flac`), pause tests added |
 | 6 to 10 | **Not started** |
 
 What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast emotions BOOK`, and `fullcast cast BOOK`. Nothing else is reachable from the command line. There is no audiobook, app, demo, licence file, GitHub Actions workflow or release yet.
@@ -31,6 +31,7 @@ What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast em
 | Emotion, **held-out verbs (90 lines, AI-made labels)** | **62.2%** accuracy (0.587 macro F1) vs 64.4% DeBERTa and 47.8% j-hartmann | `bench/results/phase3_test.json` (Windows laptop) |
 | Emotion, **peak memory on two whole novels** | 653 MB and 654 MB | `bench/results/emotion_memory.json` (Windows laptop) |
 | Casting, **within-scene voice distance (4 validation novels)** | **0.941** vs **0.654** random (**+0.287** mean delta) | `bench/results/phase4_casting.json` (Windows laptop) |
+| Spelling-to-sound (`models/g2p/g2p.json`, **4,000 held-out test words**) | **72.1%** words right (`0.7212`), **5.3%** sound error rate (`0.0527`) | `models/g2p/g2p.json` (trained on Kaggle, epoch 8, 113.6 min) |
 | Emotion, **253 tuning lines** | 71.9% accuracy, 0.681 macro F1 (Linux tuning) | `bench/results/phase3_tuning.json` |
 
 The emotion figure is from the lines the settings were chosen on, so it is too optimistic. Do not quote it as the result. Those figures were measured on a 2-core Linux machine.
@@ -193,15 +194,15 @@ To retrain from nothing: download the 101 Gutenberg books in `training/gutenberg
 - [x] Benchmarked voice distance within scenes against 200 random casts on the 4 validation novels (`bench/results/phase4_casting.json`: mean **0.941** vs **0.654** random, **+0.287** delta).
 - [x] Added `fullcast cast BOOK` command (reuses existing `cast.json` unless `--earlier` is given) and wrote `docs/CASTING.md`.
 
-### Phase 5. Narration
+### Phase 5. Narration (in progress — first half done)
 
 Written: `speech/spoken.py` (tested), `phonemes.py`, `script.py`, `expression.py`, `kokoro.py`, `split_model.py`, `render.py` (cache and resume), `training/train_g2p.py`.
 
-- [ ] Train the small spelling-to-sound model: `training/train_g2p.py models/g2p`. `phonemes.py` cannot run without it. It replaces espeak-ng, which is GPL-3.0.
-- [ ] Narrate one chapter from end to end and fix what breaks.
-- [ ] Tests: no full stop inside a sentence, silence matches punctuation, short gap before "said he", stop and resume give the same audio, a voice change remakes only that character's lines.
-- [ ] Pronunciation dictionary for each book.
-- [ ] Voice similarity for each character, and memory tests in both modes.
+- [x] `models/g2p` already trained on **Kaggle** (do not retrain). Held-out score from `models/g2p/g2p.json`: **72.1%** words right (`0.7212`), **5.3%** sound error rate (`0.0527`) on 4,000 test words (356,116 train words, epoch 8, 113.6 min).
+- [x] Split Kokoro `int8` and `fp32` files created (`plan-int8.onnx`, `render-int8.onnx`, `plan-fp32.onnx`, `render-fp32.onnx`) and `speech` dependency group added to `pyproject.toml`.
+- [x] Narrated *Pride and Prejudice* Chapter 1 end-to-end (`work/pride_ch1.flac`, 264.2 s audio, 49 pieces, 0 extra-stop warnings, 619.0 s wall time, 795 MB peak in one combined process on the Windows laptop).
+- [x] Added pause tests (`tests/test_speech_pauses.py`: abbreviation full-stop checks, short gap before tags, and internal silence check on rendered audio).
+- [ ] Remaining: stop/resume and single-character voice-change cache tests, per-book pronunciation dictionary, voice similarity per character, and Low Memory / Fast mode memory tests (note: running all stages in one process hit 795 MB, so consider separate subprocesses per stage).
 
 ### Phase 6. Strong emotion
 
