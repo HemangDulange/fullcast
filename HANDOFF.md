@@ -11,11 +11,11 @@ Read in this order: this file, [SPEC.md](SPEC.md) (the full brief and its standi
 | 1. Books and data | **Finished** |
 | 2. Who said it | **Finished.** The test novels have been scored once. Never tune against that result |
 | 3. How they feel | **Finished.** Scored once on the Windows laptop (`bench/results/phase3_test.json`, AI-made labels). Beat both baselines on held-out novels and no-verb lines; missed accuracy vs DeBERTa on held-out verbs (62.2% vs 64.4%). Never tune against that result |
-| 4. Casting | **Code only.** Written, never run, no tests |
+| 4. Casting | **Finished.** 122-voice bank measured (`src/fullcast/casting/voice_bank.json`), tested (`tests/test_casting.py`), `fullcast cast` CLI added, benchmarked on validation novels (`bench/results/phase4_casting.json`) |
 | 5. Narration | **Code only,** except text expansion (`speech/spoken.py`), which is tested. No audio has been made from a book |
 | 6 to 10 | **Not started** |
 
-What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, and `fullcast emotions BOOK`. Nothing else is reachable from the command line. There is no audiobook, app, demo, licence file, GitHub Actions workflow or release yet.
+What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast emotions BOOK`, and `fullcast cast BOOK`. Nothing else is reachable from the command line. There is no audiobook, app, demo, licence file, GitHub Actions workflow or release yet.
 
 ### Measured results
 
@@ -30,6 +30,7 @@ What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, and `fullcas
 | Emotion, **held-out novels (400 lines, AI-made labels)** | **58.3%** accuracy (95% CI 51.5 to 64.9%), 0.533 macro F1 vs 47.0% DeBERTa and 40.0% j-hartmann | `bench/results/phase3_test.json` (Windows laptop) |
 | Emotion, **held-out verbs (90 lines, AI-made labels)** | **62.2%** accuracy (0.587 macro F1) vs 64.4% DeBERTa and 47.8% j-hartmann | `bench/results/phase3_test.json` (Windows laptop) |
 | Emotion, **peak memory on two whole novels** | 653 MB and 654 MB | `bench/results/emotion_memory.json` (Windows laptop) |
+| Casting, **within-scene voice distance (4 validation novels)** | **0.941** vs **0.654** random (**+0.287** mean delta) | `bench/results/phase4_casting.json` (Windows laptop) |
 | Emotion, **253 tuning lines** | 71.9% accuracy, 0.681 macro F1 (Linux tuning) | `bench/results/phase3_tuning.json` |
 
 The emotion figure is from the lines the settings were chosen on, so it is too optimistic. Do not quote it as the result. Those figures were measured on a 2-core Linux machine.
@@ -185,15 +186,12 @@ curl.exe -L -o models\judge\voxceleb_resnet34_LM.onnx https://huggingface.co/Wes
 
 To retrain from nothing: download the 101 Gutenberg books in `training/gutenberg_ids.txt` with `fullcast.data.gutenberg.fetch`, put GoEmotions' "simplified" `train.parquet` in `external/goemotions/`, then run `train_emotion.py --out work/emotion --epochs 2`, then `train_emotion.py --out work/emotion2 --epochs 1 --lr 1e-5 --thin 3 --start-from work/emotion/best`, then `export_emotion.py work/emotion2/best models/emotion`, then `bench/phase3_tune.py`.
 
-### Phase 4. Casting
+### Phase 4. Casting (finished)
 
-Written: `casting/traits.py` (gender, age, manner), `casting/voices.py` (voices and blends), `casting/cast.py` (the optimiser and `cast.json`), `judge/voiceprint.py`.
-
-- [ ] Run `bench/measure_voices.py` (about 30 minutes, resumes). It writes `casting/voice_bank.json`, which casting cannot run without.
-- [ ] Try casting on several books and read the evidence it shows for each character.
-- [ ] Tests: repeatable, a saved cast never changes, a sequel keeps its voices.
-- [ ] Benchmark voice distance within scenes against random casting.
-- [ ] Add a `cast` command and docs.
+- [x] Ran `bench/measure_voices.py` and wrote `src/fullcast/casting/voice_bank.json` (122 voices, 280 KB: 27 base + 95 blends).
+- [x] Tested `traits.py`, `voices.py`, and `cast.py` in `tests/test_casting.py` (repeatability, saved cast immutability, sequel carryover, big-role uniqueness, optimiser vs random).
+- [x] Benchmarked voice distance within scenes against 200 random casts on the 4 validation novels (`bench/results/phase4_casting.json`: mean **0.941** vs **0.654** random, **+0.287** delta).
+- [x] Added `fullcast cast BOOK` command (reuses existing `cast.json` unless `--earlier` is given) and wrote `docs/CASTING.md`.
 
 ### Phase 5. Narration
 

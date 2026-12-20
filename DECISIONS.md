@@ -44,6 +44,13 @@ One line each, newest at the bottom of its phase.
 - **`fullcast emotions BOOK` runs speaker attribution when the speaker model is available** - lets the scene step track speakers; falls back to unset speakers if the speaker model is absent.
 - **Emotion memory measured in a fresh process per book via `bench/emotion_memory.py`** - matches the speaker memory benchmark pattern; both whole books fit under 700 MB (653 MB and 654 MB).
 
+## Phase 4
+
+- **Measured voice bank committed at `src/fullcast/casting/voice_bank.json`** - 280 KB JSON containing pitch, pace, and WeSpeaker voiceprints for 122 Kokoro synthetic voices and blends (no real-person recordings or model weights).
+- **Split Kokoro int8 ONNX into `plan-int8.onnx` and `render-int8.onnx` locally** - required by `speech/kokoro.py` and `bench/measure_voices.py`; `split_model.py` succeeded without node-name changes.
+- **`fullcast cast` reuses an existing `cast.json` when `--earlier` is omitted** - enforces the spec rule that a saved cast never changes by itself.
+- **Casting benchmark uses PDNC validation novels and 200 seeded random casts per novel** - never opens test novels; reports conversation-weighted WeSpeaker distance and unique major voices (`bench/results/phase4_casting.json`).
+
 ## Handoff
 
 - **Pushed before phase 10** - Hemang asked for it because his plan was ending; this replaces the earlier no-push rule.

@@ -72,7 +72,7 @@ def render() -> str:
     t = r["speakers"]["test"]
     for novel in t["nearest_name"]["per_novel"]:
         out.append(f"| {novel} | " + " | ".join(pct(t[k]["per_novel"][novel]["all"]) for k in NAMES) + " |")
-    out += ["", *speakers(), "", *emotions()]
+    out += ["", *speakers(), "", *emotions(), "", *casting()]
     return "\n".join(out) + "\n"
 
 
@@ -279,6 +279,30 @@ def emotions() -> list[str]:
             f"| {n} | {b['words']} | {b['lines']} | {b['peak_mb']} MB | {b['seconds'] / 60:.1f} min |"
             for n, b in mem["books"].items()
         ]
+    return out
+
+
+def casting() -> list[str]:
+    """Phase 4: within-scene voice distance vs random casting on validation novels."""
+    path = ROOT / "bench/results/phase4_casting.json"
+    if not path.exists():
+        return []
+    r = json.loads(path.read_text(encoding="utf-8"))
+    out = [
+        "## Casting (phase 4)",
+        "",
+        f"Measured on {r['date']} on {r['machine']} using {r['split']} ({r['voices_in_bank']} voices in bank, {r['random_trials_per_novel']} random trials per novel). Distance is `1 - cosine_similarity` between WeSpeaker voiceprints (higher means more distinct voices).",
+        "",
+        "| Novel | Speaking chars | Major chars (unique voices) | Fullcast distance | Random distance (mean ± std) | Delta | Min frequent-pair distance |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for n, v in r["novels"].items():
+        out.append(
+            f"| {n} | {v['speaking_characters']} | {v['major_characters']} ({v['unique_major_voices']}) | **{v['fullcast_scene_distance']:.3f}** | {v['random_scene_distance_mean']:.3f} ± {v['random_scene_distance_std']:.3f} | **{v['delta']:+.3f}** | {v['min_frequent_pair_distance']:.3f} |"
+        )
+    out.append(
+        f"| **Mean** | — | — | **{r['mean_fullcast_scene_distance']:.3f}** | {r['mean_random_scene_distance']:.3f} | **{r['mean_delta']:+.3f}** | — |"
+    )
     return out
 
 

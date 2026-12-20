@@ -223,3 +223,15 @@ Whole books in a fresh process on 6 cores, AMD64, Windows (AMD64 Family 23 Model
 |---|---|---|---|---|
 | WhereAngelsFearToTread | 50138 | 969 | 653 MB | 2.5 min |
 | PrideAndPrejudice | 121798 | 1313 | 654 MB | 4.3 min |
+
+## Casting (phase 4)
+
+Measured on 2026-12-20 on 6 cores, AMD64, Windows (AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD) using validation (never test novels) (122 voices in bank, 200 random trials per novel). Distance is `1 - cosine_similarity` between WeSpeaker voiceprints (higher means more distinct voices).
+
+| Novel | Speaking chars | Major chars (unique voices) | Fullcast distance | Random distance (mean ± std) | Delta | Min frequent-pair distance |
+|---|---|---|---|---|---|---|
+| ARoomWithAView | 29 | 23 (23) | **0.928** | 0.642 ± 0.039 | **+0.286** | 0.482 |
+| Persuasion | 21 | 16 (16) | **0.944** | 0.625 ± 0.044 | **+0.319** | 0.137 |
+| PrideAndPrejudice | 27 | 22 (22) | **0.912** | 0.598 ± 0.041 | **+0.314** | 0.472 |
+| WhereAngelsFearToTread | 17 | 13 (13) | **0.980** | 0.750 ± 0.043 | **+0.230** | 0.224 |
+| **Mean** | — | — | **0.941** | 0.654 | **+0.287** | — |

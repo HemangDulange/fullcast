@@ -1,4 +1,4 @@
-"""Command line: ``fullcast import BOOK``, ``fullcast speakers BOOK``, ``fullcast emotions BOOK`` and ``fullcast fetch pdnc``."""
+"""Command line: ``fullcast import BOOK``, ``fullcast speakers BOOK``, ``fullcast emotions BOOK``, ``fullcast cast BOOK`` and ``fullcast fetch pdnc``."""
 
 from __future__ import annotations
 
@@ -29,6 +29,12 @@ def main(argv: list[str] | None = None) -> int:
     feel = sub.add_parser("emotions", help="work out how every line is spoken and write a CSV file")
     feel.add_argument("book", type=Path)
     feel.add_argument("--out", type=Path, help="CSV file (default: next to the book)")
+    cast = sub.add_parser("cast", help="assign a voice to every character and save cast.json")
+    cast.add_argument("book", type=Path)
+    cast.add_argument("--out", type=Path, help="cast.json file (default: next to the book)")
+    cast.add_argument("--earlier", type=Path, help="saved cast.json from a prequel to keep voices")
+    cast.add_argument("--accent", choices=["british", "american"], default="british")
+    cast.add_argument("--narrator", default="bm_george", help="default narrator voice id")
     fetch = sub.add_parser("fetch", help="download a dataset")
     fetch.add_argument("what", choices=["pdnc"])
     a = ap.parse_args(argv)
@@ -49,6 +55,8 @@ def main(argv: list[str] | None = None) -> int:
         return _speakers(book, a.out or a.book.with_suffix(".speakers.csv"))
     if a.command == "emotions":
         return _emotions(book, a.out or a.book.with_suffix(".emotions.csv"))
+    if a.command == "cast":
+        return _cast(book, a.out or a.book.with_suffix(".cast.json"), a.earlier, a.accent, a.narrator)
     kinds = Counter(q.kind for q in book.quotes)
     print(f"{book.title} - {book.author}")
     print(
@@ -121,6 +129,51 @@ def _emotions(book: Book, out: Path) -> int:
     print(f"{len(feelings)} lines, written to {out}")
     for name, n in counts.most_common():
         print(f"{n:6} {name}")
+    return 0
+
+
+def _cast(book: Book, out: Path, earlier_path: Path | None, accent: str, narrator_voice: str) -> int:
+    from fullcast.casting.cast import Cast, make_cast
+    from fullcast.casting.traits import read_traits
+    from fullcast.casting.voices import voice_bank
+    from fullcast.speakers.attribute import attribute, model_folder
+    from fullcast.speakers.model import SpeakerRanker
+
+    if out.exists() and earlier_path is None:
+        saved = Cast.load(out)
+        print(f"Reusing existing cast ({len(saved.roles)} roles) from {out}")
+        for r in saved.roles[:15]:
+            print(f"{r.lines:6} {r.name:28} {r.voice}")
+        return 0
+    if not (model_folder() / "speaker.onnx").exists():
+        print(f"The speaker model is missing from {model_folder()}", file=sys.stderr)
+        return 1
+    bank = voice_bank()
+    if narrator_voice not in bank.index:
+        print(f"Unknown narrator voice: {narrator_voice}", file=sys.stderr)
+        return 1
+    earlier = Cast.load(earlier_path) if earlier_path is not None else None
+    result = attribute(book, SpeakerRanker(model_folder()))
+    traits = {p.id: read_traits(book, p) for p in result.people}
+    speakers = [d.speaker for d in result.decisions]
+    chapters = [book.quotes[i].chapter for i in result.quotes]
+    cast = make_cast(
+        book.title,
+        result.people,
+        traits,
+        speakers,
+        chapters,
+        bank,
+        narrator_voice=narrator_voice,
+        accent=accent,
+        earlier=earlier,
+    )
+    cast.save(out)
+    active = sum(1 for r in cast.roles if r.active)
+    print(f"{active} active roles ({len(cast.roles)} total), written to {out}")
+    for r in cast.roles[:15]:
+        flag = "" if r.active else " (inactive)"
+        print(f"{r.lines:6} {r.name:28} {r.voice}{flag}")
     return 0
 
 

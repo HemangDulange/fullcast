@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-20",
+ "machine": "6 cores, AMD64, Windows (AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD)",
+ "voices_in_bank": 122,
+ "random_trials_per_novel": 200,
+ "split": "validation (never test novels)",
+ "mean_fullcast_scene_distance": 0.9408,
+ "mean_random_scene_distance": 0.6538,
+ "mean_delta": 0.2871,
+ "novels": {
+  "ARoomWithAView": {
+   "speaking_characters": 29,
+   "major_characters": 23,
+   "unique_major_voices": 23,
+   "fullcast_scene_distance": 0.9279,
+   "random_scene_distance_mean": 0.6422,
+   "random_scene_distance_std": 0.0387,
+   "delta": 0.2856,
+   "min_frequent_pair_distance": 0.4818,
+   "seconds": 374.3
+  },
+  "Persuasion": {
+   "speaking_characters": 21,
+   "major_characters": 16,
+   "unique_major_voices": 16,
+   "fullcast_scene_distance": 0.9435,
+   "random_scene_distance_mean": 0.6249,
+   "random_scene_distance_std": 0.0439,
+   "delta": 0.3186,
+   "min_frequent_pair_distance": 0.1367,
+   "seconds": 242.1
+  },
+  "PrideAndPrejudice": {
+   "speaking_characters": 27,
+   "major_characters": 22,
+   "unique_major_voices": 22,
+   "fullcast_scene_distance": 0.9121,
+   "random_scene_distance_mean": 0.5979,
+   "random_scene_distance_std": 0.0407,
+   "delta": 0.3142,
+   "min_frequent_pair_distance": 0.4725,
+   "seconds": 411.6
+  },
+  "WhereAngelsFearToTread": {
+   "speaking_characters": 17,
+   "major_characters": 13,
+   "unique_major_voices": 13,
+   "fullcast_scene_distance": 0.9799,
+   "random_scene_distance_mean": 0.75,
+   "random_scene_distance_std": 0.0428,
+   "delta": 0.2299,
+   "min_frequent_pair_distance": 0.2244,
+   "seconds": 226.5
+  }
+ }
+}

@@ -3,7 +3,7 @@
 - [x] Phase 1. Books and data
 - [x] Phase 2. Who said it
 - [x] Phase 3. How they feel - **finished** (measured on Windows laptop; missed accuracy target vs DeBERTa on held-out verbs: 62.2% vs 64.4%)
-- [ ] Phase 4. Casting - **code only**: never run, no tests
+- [x] Phase 4. Casting - **finished** (122-voice bank measured, `cast` CLI added, tested, benchmarked on Windows laptop: +0.287 mean within-scene voice distance over random)
 - [ ] Phase 5. Narration - **code only**: text expansion is tested, the rest is not; no audiobook has been made
 - [ ] Phase 6. Strong emotion - not started
 - [ ] Phase 7. Quality control and export - not started
@@ -19,4 +19,4 @@ Work stopped here on purpose and was handed over. [HANDOFF.md](HANDOFF.md) has t
 - The held-out emotion lines have been scored once (`bench/results/phase3_test.json`, Windows 10 laptop, AI-made labels). Never retrain or retune against that result.
 - Fullcast beat both baselines on held-out novels (58.3% vs 47.0% DeBERTa and 40.0% j-hartmann) and no-verb lines (70.1% vs 39.1% and 33.3%), and missed accuracy on held-out verbs vs DeBERTa (62.2% vs 64.4%; macro F1 0.587 vs 0.578).
 - Emotion peak memory measured on Windows laptop (`bench/results/emotion_memory.json`): 653 MB and 654 MB (under 700 MB limit).
-- Next phase is Phase 4 (Casting).
+- Next phase is Phase 5 (Narration). Kokoro int8 is already split (`plan-int8.onnx`, `render-int8.onnx`) and voice/judge models and speech packages are installed on the Windows laptop.

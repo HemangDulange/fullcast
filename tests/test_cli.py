@@ -32,3 +32,23 @@ def test_emotions_explains_a_missing_model(tmp_path, capsys, monkeypatch):
     f.write_text("“Yes,” said Tom Reed.", encoding="utf-8")
     assert main(["emotions", str(f)]) == 1
     assert "model is missing" in capsys.readouterr().err
+
+
+def test_cast_explains_a_missing_model(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("FULLCAST_MODELS", str(tmp_path))
+    f = tmp_path / "b.txt"
+    f.write_text("“Yes,” said Tom Reed.", encoding="utf-8")
+    assert main(["cast", str(f)]) == 1
+    assert "model is missing" in capsys.readouterr().err
+
+
+def test_cast_reuses_existing_cast_without_model(tmp_path, capsys, monkeypatch):
+    from fullcast.casting.cast import Cast, Role
+
+    monkeypatch.setenv("FULLCAST_MODELS", str(tmp_path))
+    f = tmp_path / "b.txt"
+    f.write_text("“Yes,” said Tom Reed.", encoding="utf-8")
+    out = tmp_path / "b.cast.json"
+    Cast("b", [Role("Narrator", [], "U", "adult", [], 0, "bm_george")]).save(out)
+    assert main(["cast", str(f), "--out", str(out)]) == 0
+    assert "Reusing existing cast" in capsys.readouterr().out
