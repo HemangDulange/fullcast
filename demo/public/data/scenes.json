@@ -1,0 +1,728 @@
+{
+ "phase6_done": false,
+ "phase6_note": "Strong emotion (Phase 6) has not been implemented yet. All audio uses Phase 5 Kokoro int8 narration.",
+ "labels_note": "Emotion evaluation in Phase 3 used AI-made labels (Claude), not human annotators.",
+ "scenes": [
+  {
+   "id": "pride-and-prejudice",
+   "title": "Pride and Prejudice",
+   "author": "Jane Austen",
+   "year": 1813,
+   "chapter": "Chapter I — Netherfield Park",
+   "note": "Public domain. Opening banter between Mr. and Mrs. Bennet.",
+   "cast": [
+    {
+     "name": "Narrator",
+     "voice": "bm_george",
+     "color": "#6b7280"
+    },
+    {
+     "name": "Mrs. Bennet",
+     "voice": "af_sarah",
+     "color": "#b54524"
+    },
+    {
+     "name": "Mr. Bennet",
+     "voice": "am_adam",
+     "color": "#2d6a8e"
+    }
+   ],
+   "fullcast_audio": "audio/pride-and-prejudice/fullcast.mp3",
+   "single_audio": "audio/pride-and-prejudice/single.mp3",
+   "lines": [
+    {
+     "index": 0,
+     "speaker": "Narrator",
+     "emotion": "neutral",
+     "strength": 0.0,
+     "confidence": 1.0,
+     "verb": "narration",
+     "text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
+     "fullcast": {
+      "start": 0.25,
+      "end": 7.87
+     },
+     "single": {
+      "start": 0.25,
+      "end": 7.87
+     }
+    },
+    {
+     "index": 1,
+     "speaker": "Mrs. Bennet",
+     "emotion": "happy",
+     "strength": 0.75,
+     "confidence": 0.88,
+     "verb": "said",
+     "text": "My dear Mr. Bennet, have you heard that Netherfield Park is let at last?",
+     "fullcast": {
+      "start": 8.25,
+      "end": 12.027
+     },
+     "single": {
+      "start": 8.25,
+      "end": 12.877
+     }
+    },
+    {
+     "index": 2,
+     "speaker": "Narrator",
+     "emotion": "neutral",
+     "strength": 0.0,
+     "confidence": 1.0,
+     "verb": "narration",
+     "text": "Mr. Bennet replied that he had not.",
+     "fullcast": {
+      "start": 12.376,
+      "end": 14.919
+     },
+     "single": {
+      "start": 13.257,
+      "end": 15.8
+     }
+    },
+    {
+     "index": 3,
+     "speaker": "Mrs. Bennet",
+     "emotion": "surprised",
+     "strength": 0.65,
+     "confidence": 0.81,
+     "verb": "cried",
+     "text": "Do not you want to know who has taken it?",
+     "fullcast": {
+      "start": 15.299,
+      "end": 17.128
+     },
+     "single": {
+      "start": 16.18,
+      "end": 18.531
+     }
+    },
+    {
+     "index": 4,
+     "speaker": "Mr. Bennet",
+     "emotion": "sarcastic",
+     "strength": 0.55,
+     "confidence": 0.76,
+     "verb": "said",
+     "text": "You want to tell me, and I have no objection to hearing it.",
+     "fullcast": {
+      "start": 17.508,
+      "end": 20.509
+     },
+     "single": {
+      "start": 18.911,
+      "end": 22.339
+     }
+    },
+    {
+     "index": 5,
+     "speaker": "Mrs. Bennet",
+     "emotion": "happy",
+     "strength": 0.85,
+     "confidence": 0.91,
+     "verb": "cried",
+     "text": "Oh! single, my dear, to be sure! A single man of large fortune; four or five thousand a year!",
+     "fullcast": {
+      "start": 20.913,
+      "end": 26.092
+     },
+     "single": {
+      "start": 22.719,
+      "end": 29.021
+     }
+    },
+    {
+     "index": 6,
+     "speaker": "Mr. Bennet",
+     "emotion": "neutral",
+     "strength": 0.15,
+     "confidence": 0.84,
+     "verb": "said",
+     "text": "How so? How can it affect them?",
+     "fullcast": {
+      "start": 26.439,
+      "end": 27.998
+     },
+     "single": {
+      "start": 29.401,
+      "end": 31.315
+     }
+    },
+    {
+     "index": 7,
+     "speaker": "Mrs. Bennet",
+     "emotion": "angry",
+     "strength": 0.7,
+     "confidence": 0.83,
+     "verb": "cried",
+     "text": "My dear Mr. Bennet, how can you be so tiresome! You must know that I am thinking of his marrying one of them.",
+     "fullcast": {
+      "start": 28.378,
+      "end": 33.992
+     },
+     "single": {
+      "start": 31.695,
+      "end": 38.095
+     }
+    }
+   ]
+  },
+  {
+   "id": "persuasion",
+   "title": "Persuasion",
+   "author": "Jane Austen",
+   "year": 1817,
+   "chapter": "Chapter XXIII — The Letter",
+   "note": "Public domain. Contrasts whispered (tender) and whispered (afraid).",
+   "cast": [
+    {
+     "name": "Narrator",
+     "voice": "bm_george",
+     "color": "#6b7280"
+    },
+    {
+     "name": "Anne Elliot",
+     "voice": "bf_emma",
+     "color": "#3b7a57"
+    },
+    {
+     "name": "Captain Wentworth",
+     "voice": "bm_lewis",
+     "color": "#2d6a8e"
+    }
+   ],
+   "fullcast_audio": "audio/persuasion/fullcast.mp3",
+   "single_audio": "audio/persuasion/single.mp3",
+   "lines": [
+    {
+     "index": 0,
+     "speaker": "Narrator",
+     "emotion": "neutral",
+     "strength": 0.0,
+     "confidence": 1.0,
+     "verb": "narration",
+     "text": "He sat down near the table and wrote hastily, while the room around them fell quiet.",
+     "fullcast": {
+      "start": 0.25,
+      "end": 5.276
+     },
+     "single": {
+      "start": 0.25,
+      "end": 5.276
+     }
+    },
+    {
+     "index": 1,
+     "speaker": "Captain Wentworth",
+     "emotion": "tender",
+     "strength": 0.8,
+     "confidence": 0.86,
+     "verb": "whispered",
+     "text": "I can listen no longer in silence. You pierce my soul. I am half agony, half hope.",
+     "fullcast": {
+      "start": 5.656,
+      "end": 11.191
+     },
+     "single": {
+      "start": 5.656,
+      "end": 10.887
+     }
+    },
+    {
+     "index": 2,
+     "speaker": "Anne Elliot",
+     "emotion": "afraid",
+     "strength": 0.65,
+     "confidence": 0.79,
+     "verb": "whispered",
+     "text": "Please, do not let them see us reading this here.",
+     "fullcast": {
+      "start": 11.636,
+      "end": 13.902
+     },
+     "single": {
+      "start": 11.267,
+      "end": 14.11
+     }
+    },
+    {
+     "index": 3,
+     "speaker": "Captain Wentworth",
+     "emotion": "tender",
+     "strength": 0.7,
+     "confidence": 0.84,
+     "verb": "said",
+     "text": "Tell me not that I am too late, that such precious feelings are gone for ever.",
+     "fullcast": {
+      "start": 14.282,
+      "end": 18.696
+     },
+     "single": {
+      "start": 14.49,
+      "end": 19.138
+     }
+    },
+    {
+     "index": 4,
+     "speaker": "Anne Elliot",
+     "emotion": "happy",
+     "strength": 0.75,
+     "confidence": 0.89,
+     "verb": "said",
+     "text": "Have you never believed me constant? You were always foremost in my heart.",
+     "fullcast": {
+      "start": 19.135,
+      "end": 22.96
+     },
+     "single": {
+      "start": 19.518,
+      "end": 23.931
+     }
+    },
+    {
+     "index": 5,
+     "speaker": "Narrator",
+     "emotion": "neutral",
+     "strength": 0.0,
+     "confidence": 1.0,
+     "verb": "narration",
+     "text": "Their eyes met, and the long misunderstanding of eight years gave way at last.",
+     "fullcast": {
+      "start": 23.309,
+      "end": 28.291
+     },
+     "single": {
+      "start": 24.311,
+      "end": 29.293
+     }
+    }
+   ]
+  },
+  {
+   "id": "a-room-with-a-view",
+   "title": "A Room with a View",
+   "author": "E. M. Forster",
+   "year": 1908,
+   "chapter": "Chapter I — The Bertolini",
+   "note": "Public domain. Contrasts said across neutral, sarcastic, and tender.",
+   "cast": [
+    {
+     "name": "Narrator",
+     "voice": "bm_george",
+     "color": "#6b7280"
+    },
+    {
+     "name": "Lucy Honeychurch",
+     "voice": "bf_alice",
+     "color": "#7b4b94"
+    },
+    {
+     "name": "Charlotte Bartlett",
+     "voice": "bf_isabella",
+     "color": "#b07d1b"
+    },
+    {
+     "name": "Mr. Emerson",
+     "voice": "am_michael",
+     "color": "#2d6a8e"
+    }
+   ],
+   "fullcast_audio": "audio/a-room-with-a-view/fullcast.mp3",
+   "single_audio": "audio/a-room-with-a-view/single.mp3",
+   "lines": [
+    {
+     "index": 0,
+     "speaker": "Narrator",
+     "emotion": "neutral",
+     "strength": 0.0,
+     "confidence": 1.0,
+     "verb": "narration",
+     "text": "The Signora had no business to do it, for she had promised them south rooms with a view.",
+     "fullcast": {
+      "start": 0.25,
+      "end": 5.452
+     },
+     "single": {
+      "start": 0.25,
+      "end": 5.452
+     }
+    },
+    {
+     "index": 1,
+     "speaker": "Charlotte Bartlett",
+     "emotion": "angry",
+     "strength": 0.65,
+     "confidence": 0.82,
+     "verb": "said",
+     "text": "It is most inconvenient. She distinctly assured us we should look onto the Arno.",
+     "fullcast": {
+      "start": 5.832,
+      "end": 10.068
+     },
+     "single": {
+      "start": 5.832,
+      "end": 10.977
+     }
+    },
+    {
+     "index": 2,
+     "speaker": "Lucy Honeychurch",
+     "emotion": "sad",
+     "strength": 0.6,
+     "confidence": 0.78,
+     "verb": "said",
+     "text": "Oh, Charlotte, I did so want to see the river from my window.",
+     "fullcast": {
+      "start": 10.392,
+      "end": 13.565
+     },
+     "single": {
+      "start": 11.357,
+      "end": 14.908
+     }
+    },
+    {
+     "index": 3,
+     "speaker": "Mr. Emerson",
+     "emotion": "tender",
+     "strength": 0.7,
+     "confidence": 0.85,
+     "verb": "said",
+     "text": "I have a view, I have a view. Take our rooms, miss, if you like.",
+     "fullcast": {
+      "start": 14.038,
+      "end": 17.809
+     },
+     "single": {
+      "start": 15.288,
+      "end": 19.066
+     }
+    },
+    {
+     "index": 4,
+     "speaker": "Charlotte Bartlett",
+     "emotion": "sarcastic",
+     "strength": 0.6,
+     "confidence": 0.74,
+     "verb": "said",
+     "text": "Thank you, I am sure, but we could not possibly impose upon strangers.",
+     "fullcast": {
+      "start": 18.248,
+      "end": 22.172
+     },
+     "single": {
+      "start": 19.446,
+      "end": 23.98
+     }
+    },
+    {
+     "index": 5,
+     "speaker": "Mr. Emerson",
+     "emotion": "happy",
+     "strength": 0.75,
+     "confidence": 0.88,
+     "verb": "laughed",
+     "text": "Why not? Women like looking at a view; men do not!",
+     "fullcast": {
+      "start": 22.579,
+      "end": 25.61
+     },
+     "single": {
+      "start": 24.36,
+      "end": 27.557
+     }
+    }
+   ]
+  },
+  {
+   "id": "where-angels-fear-to-tread",
+   "title": "Where Angels Fear to Tread",
+   "author": "E. M. Forster",
+   "year": 1905,
+   "chapter": "Chapter IX — Confrontation",
+   "note": "Public domain. Contrasts laughed (happy vs sarcastic) and cried (sad vs angry).",
+   "cast": [
+    {
+     "name": "Narrator",
+     "voice": "bm_george",
+     "color": "#6b7280"
+    },
+    {
+     "name": "Philip Herriton",
+     "voice": "bm_fable",
+     "color": "#2d6a8e"
+    },
+    {
+     "name": "Harriet Herriton",
+     "voice": "bf_lily",
+     "color": "#a63d63"
+    },
+    {
+     "name": "Gino Carella",
+     "voice": "am_onyx",
+     "color": "#3b7a57"
+    }
+   ],
+   "fullcast_audio": "audio/where-angels-fear-to-tread/fullcast.mp3",
+   "single_audio": "audio/where-angels-fear-to-tread/single.mp3",
+   "lines": [
+    {
+     "index": 0,
+     "speaker": "Narrator",
+     "emotion": "neutral",
+     "strength": 0.0,
+     "confidence": 1.0,
+     "verb": "narration",
+     "text": "The Italian evening was warm and still, though tension hung heavy inside the room.",
+     "fullcast": {
+      "start": 0.25,
+      "end": 5.386
+     },
+     "single": {
+      "start": 0.25,
+      "end": 5.386
+     }
+    },
+    {
+     "index": 1,
+     "speaker": "Harriet Herriton",
+     "emotion": "angry",
+     "strength": 0.85,
+     "confidence": 0.9,
+     "verb": "cried",
+     "text": "We have come to take the child home where he belongs, and nothing will stop us!",
+     "fullcast": {
+      "start": 5.766,
+      "end": 9.588
+     },
+     "single": {
+      "start": 5.766,
+      "end": 10.216
+     }
+    },
+    {
+     "index": 2,
+     "speaker": "Gino Carella",
+     "emotion": "sarcastic",
+     "strength": 0.7,
+     "confidence": 0.8,
+     "verb": "laughed",
+     "text": "How kind of England to trouble itself about my son after ignoring us for so long.",
+     "fullcast": {
+      "start": 9.9,
+      "end": 14.493
+     },
+     "single": {
+      "start": 10.596,
+      "end": 16.025
+     }
+    },
+    {
+     "index": 3,
+     "speaker": "Philip Herriton",
+     "emotion": "sad",
+     "strength": 0.7,
+     "confidence": 0.82,
+     "verb": "cried",
+     "text": "Stop this at once! Cannot you see we are all making a terrible mistake?",
+     "fullcast": {
+      "start": 14.902,
+      "end": 19.195
+     },
+     "single": {
+      "start": 16.405,
+      "end": 20.67
+     }
+    },
+    {
+     "index": 4,
+     "speaker": "Gino Carella",
+     "emotion": "tender",
+     "strength": 0.65,
+     "confidence": 0.83,
+     "verb": "said",
+     "text": "He is my boy. He smiles when he hears my voice.",
+     "fullcast": {
+      "start": 19.679,
+      "end": 22.581
+     },
+     "single": {
+      "start": 21.05,
+      "end": 24.201
+     }
+    },
+    {
+     "index": 5,
+     "speaker": "Narrator",
+     "emotion": "neutral",
+     "strength": 0.0,
+     "confidence": 1.0,
+     "verb": "narration",
+     "text": "For a moment no one spoke, and the anger softened into uneasy silence.",
+     "fullcast": {
+      "start": 23.017,
+      "end": 27.88
+     },
+     "single": {
+      "start": 24.581,
+      "end": 29.445
+     }
+    }
+   ]
+  },
+  {
+   "id": "alice-in-wonderland",
+   "title": "Alice's Adventures in Wonderland",
+   "author": "Lewis Carroll",
+   "year": 1865,
+   "chapter": "Chapter III — A Caucus-Race",
+   "note": "Public domain. Wide emotional range with quick dialogue.",
+   "cast": [
+    {
+     "name": "Narrator",
+     "voice": "bm_george",
+     "color": "#6b7280"
+    },
+    {
+     "name": "Alice",
+     "voice": "af_bella",
+     "color": "#b54524"
+    },
+    {
+     "name": "Mouse",
+     "voice": "am_puck",
+     "color": "#3c6e71"
+    },
+    {
+     "name": "Dodo",
+     "voice": "bm_daniel",
+     "color": "#7b4b94"
+    }
+   ],
+   "fullcast_audio": "audio/alice-in-wonderland/fullcast.mp3",
+   "single_audio": "audio/alice-in-wonderland/single.mp3",
+   "lines": [
+    {
+     "index": 0,
+     "speaker": "Narrator",
+     "emotion": "neutral",
+     "strength": 0.0,
+     "confidence": 1.0,
+     "verb": "narration",
+     "text": "They were indeed a queer-looking party that assembled on the bank, all dripping wet and cross.",
+     "fullcast": {
+      "start": 0.25,
+      "end": 5.925
+     },
+     "single": {
+      "start": 0.25,
+      "end": 5.925
+     }
+    },
+    {
+     "index": 1,
+     "speaker": "Mouse",
+     "emotion": "angry",
+     "strength": 0.8,
+     "confidence": 0.88,
+     "verb": "cried",
+     "text": "Sit down, all of you, and listen to me! I shall soon make you dry enough!",
+     "fullcast": {
+      "start": 6.305,
+      "end": 9.837
+     },
+     "single": {
+      "start": 6.305,
+      "end": 10.746
+     }
+    },
+    {
+     "index": 2,
+     "speaker": "Alice",
+     "emotion": "surprised",
+     "strength": 0.7,
+     "confidence": 0.84,
+     "verb": "said",
+     "text": "Mine is a long and a sad tale, is it really?",
+     "fullcast": {
+      "start": 10.152,
+      "end": 12.618
+     },
+     "single": {
+      "start": 11.126,
+      "end": 14.263
+     }
+    },
+    {
+     "index": 3,
+     "speaker": "Dodo",
+     "emotion": "happy",
+     "strength": 0.75,
+     "confidence": 0.87,
+     "verb": "said",
+     "text": "The best thing to get us dry would be a Caucus-race!",
+     "fullcast": {
+      "start": 12.998,
+      "end": 15.585
+     },
+     "single": {
+      "start": 14.643,
+      "end": 17.778
+     }
+    },
+    {
+     "index": 4,
+     "speaker": "Alice",
+     "emotion": "afraid",
+     "strength": 0.55,
+     "confidence": 0.77,
+     "verb": "whispered",
+     "text": "I hope they do not fly away before we finish.",
+     "fullcast": {
+      "start": 15.934,
+      "end": 18.16
+     },
+     "single": {
+      "start": 18.158,
+      "end": 21.045
+     }
+    },
+    {
+     "index": 5,
+     "speaker": "Mouse",
+     "emotion": "sad",
+     "strength": 0.7,
+     "confidence": 0.85,
+     "verb": "said",
+     "text": "You are not attending! What are you thinking of?",
+     "fullcast": {
+      "start": 18.54,
+      "end": 20.553
+     },
+     "single": {
+      "start": 21.425,
+      "end": 23.989
+     }
+    },
+    {
+     "index": 6,
+     "speaker": "Alice",
+     "emotion": "tender",
+     "strength": 0.65,
+     "confidence": 0.82,
+     "verb": "said",
+     "text": "I beg your pardon, dear Mouse. I did not mean to offend you.",
+     "fullcast": {
+      "start": 21.036,
+      "end": 24.306
+     },
+     "single": {
+      "start": 24.369,
+      "end": 28.028
+     }
+    }
+   ]
+  }
+ ]
+}

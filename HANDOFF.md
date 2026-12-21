@@ -16,9 +16,10 @@ Read in this order: this file, [SPEC.md](SPEC.md) (the full brief and its standi
 | 6. Strong emotion | **Postponed.** Not started; Phase 7 and 8 run without it |
 | 7. Quality control and export | **Finished.** QC (`qc/repair.py`, `qc/words.py`, `qc/consistency.py`), export (`export/audiobook.py`), broken-audio tests (`tests/test_qc_export.py`), 5-book report (`bench/results/phase7_qc.json`), `docs/QC_EXPORT.md` |
 | 8. App | **Finished.** Local server (`src/fullcast/app/server.py`, `fullcast app`), Vite + React + TS + CSS UI (`web/`), Phase 6 marked unavailable, Playwright E2E + screenshots passed, 43 MB server peak (`bench/results/app_memory.json`), `docs/APP.md` |
-| 9 to 10 | **Not started** |
+| 9. Public demo | **Finished.** Static site (`demo/`, `base: "/fullcast/"`), 5 public-domain scenes (full-cast ↔ single-narrator), 20-clip blind listening test (`emotion-ratings.json`), **2.85 MB** total MP3 audio (< 50 MB), Playwright E2E + screenshots passed, `docs/DEMO.md` |
+| 10. Finish | **Not started** |
 
-What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast emotions BOOK`, `fullcast cast BOOK`, and `fullcast app` (`http://127.0.0.1:8765`). There is no public demo, licence file, GitHub Actions workflow or release yet.
+What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast emotions BOOK`, `fullcast cast BOOK`, `fullcast app` (`http://127.0.0.1:8765`), and the static demo site (`demo/`). There is no licence file, GitHub Actions workflow or release yet.
 
 ### Measured results
 
@@ -235,11 +236,12 @@ Written: `speech/spoken.py`, `phonemes.py`, `dictionary.py`, `script.py`, `expre
 - [x] Playwright E2E tests (`web/e2e/app.spec.ts`), desktop & phone screenshots inspected and polished, server memory test (`bench/results/app_memory.json`: 43 MB peak).
 - [x] Documented in `docs/APP.md`.
 
-### Phase 9. Public demo
+### Phase 9. Public demo (finished; Phase 6 noted as not implemented)
 
-- [ ] Static site with scenes from 5 public-domain books, full cast or single narrator.
-- [ ] Listening test page with 20 clips that exports `emotion-ratings.json`.
-- [ ] Audio under 50 MB in total, Playwright tests, one MP3 scene from each book for Hemang.
+- [x] Static site in `demo/` (`base: "/fullcast/"`) with 5 public-domain scenes, full-cast ↔ single-narrator switch synced at the same line, character filter, emotion/strength/confidence/verb chips, and same-verb different-emotion contrasts.
+- [x] 20-clip blind listening test page covering all 8 emotions, hiding intended emotions until `emotion-ratings.json` is exported.
+- [x] Total committed audio: **2.85 MB** across 30 MP3 files (`tests/test_demo.py` enforces `< 50 MB`).
+- [x] Playwright E2E tests (`demo/e2e/demo.spec.ts`), desktop & phone screenshots inspected, documented in `docs/DEMO.md`.
 
 ### Phase 10. Finish
 

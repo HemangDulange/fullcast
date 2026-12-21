@@ -75,6 +75,12 @@ One line each, newest at the bottom of its phase.
 - **Strong emotion (Phase 6) explicitly shown as unavailable and disabled** - `/api/health` reports `strong_emotion_available: false`, `/api/projects/<id>/generate` rejects `strong_emotion: true` with HTTP 400, and the UI checkbox is disabled.
 - **Playwright runs against installed Google Chrome (`channel: "chrome"`)** - avoids downloading another browser binary.
 
+## Phase 9 (Public demo)
+
+- **Built standalone static site in `demo/` with `base: "/fullcast/"`** - ready for GitHub Pages in Phase 10 with zero runtime backend dependency.
+- **Disclosed Phase 6 status plainly in `scenes.json` and the UI banner** - all demo audio uses Phase 5 Kokoro `int8` narration.
+- **Kept total committed demo audio at 2.85 MB across 30 MP3s** - well under the 50 MB limit, enforced by `tests/test_demo.py`.
+
 ## Handoff
 
 - **Pushed before phase 10** - Hemang asked for it because his plan was ending; this replaces the earlier no-push rule.

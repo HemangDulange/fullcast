@@ -1,0 +1,184 @@
+{
+ "clips": [
+  {
+   "id": "clip_01",
+   "audio": "audio/test/clip_01.mp3",
+   "voice": "bm_george",
+   "verb": "said",
+   "text": "The train leaves at four, he said, checking his watch.",
+   "intended_emotion": "neutral",
+   "strength": 0.1
+  },
+  {
+   "id": "clip_02",
+   "audio": "audio/test/clip_02.mp3",
+   "voice": "bf_emma",
+   "verb": "no verb",
+   "text": "The letters arrived on Tuesday morning beside the tea tray.",
+   "intended_emotion": "neutral",
+   "strength": 0.0
+  },
+  {
+   "id": "clip_03",
+   "audio": "audio/test/clip_03.mp3",
+   "voice": "am_adam",
+   "verb": "replied",
+   "text": "Yes, I believe the road turns left beyond the bridge.",
+   "intended_emotion": "neutral",
+   "strength": 0.2
+  },
+  {
+   "id": "clip_04",
+   "audio": "audio/test/clip_04.mp3",
+   "voice": "af_sarah",
+   "verb": "cried",
+   "text": "How dare you stand there pretending nothing has happened!",
+   "intended_emotion": "angry",
+   "strength": 0.85
+  },
+  {
+   "id": "clip_05",
+   "audio": "audio/test/clip_05.mp3",
+   "voice": "bm_lewis",
+   "verb": "shouted",
+   "text": "Leave this house at once, and do not return until you apologize!",
+   "intended_emotion": "angry",
+   "strength": 0.8
+  },
+  {
+   "id": "clip_06",
+   "audio": "audio/test/clip_06.mp3",
+   "voice": "am_michael",
+   "verb": "said",
+   "text": "I told you three times not to touch those papers.",
+   "intended_emotion": "angry",
+   "strength": 0.75
+  },
+  {
+   "id": "clip_07",
+   "audio": "audio/test/clip_07.mp3",
+   "voice": "bf_alice",
+   "verb": "whispered",
+   "text": "She will never walk down that garden path again.",
+   "intended_emotion": "sad",
+   "strength": 0.8
+  },
+  {
+   "id": "clip_08",
+   "audio": "audio/test/clip_08.mp3",
+   "voice": "bm_fable",
+   "verb": "cried",
+   "text": "Everything we built over ten years is gone tonight.",
+   "intended_emotion": "sad",
+   "strength": 0.85
+  },
+  {
+   "id": "clip_09",
+   "audio": "audio/test/clip_09.mp3",
+   "voice": "af_bella",
+   "verb": "said",
+   "text": "I waited by the window until the lantern went out.",
+   "intended_emotion": "sad",
+   "strength": 0.75
+  },
+  {
+   "id": "clip_10",
+   "audio": "audio/test/clip_10.mp3",
+   "voice": "af_sarah",
+   "verb": "cried",
+   "text": "You came back! I knew you would!",
+   "intended_emotion": "happy",
+   "strength": 0.85
+  },
+  {
+   "id": "clip_11",
+   "audio": "audio/test/clip_11.mp3",
+   "voice": "bf_emma",
+   "verb": "laughed",
+   "text": "Oh, what wonderful news! Everyone will dance tonight!",
+   "intended_emotion": "happy",
+   "strength": 0.8
+  },
+  {
+   "id": "clip_12",
+   "audio": "audio/test/clip_12.mp3",
+   "voice": "am_puck",
+   "verb": "exclaimed",
+   "text": "We won the prize, we truly won it!",
+   "intended_emotion": "happy",
+   "strength": 0.75
+  },
+  {
+   "id": "clip_13",
+   "audio": "audio/test/clip_13.mp3",
+   "voice": "bf_isabella",
+   "verb": "whispered",
+   "text": "Did you hear footsteps on the stairs just now?",
+   "intended_emotion": "afraid",
+   "strength": 0.8
+  },
+  {
+   "id": "clip_14",
+   "audio": "audio/test/clip_14.mp3",
+   "voice": "am_adam",
+   "verb": "gasped",
+   "text": "The lock is broken, and the door is already open.",
+   "intended_emotion": "afraid",
+   "strength": 0.75
+  },
+  {
+   "id": "clip_15",
+   "audio": "audio/test/clip_15.mp3",
+   "voice": "af_bella",
+   "verb": "cried",
+   "text": "Wait, you are the heir to the entire estate?",
+   "intended_emotion": "surprised",
+   "strength": 0.85
+  },
+  {
+   "id": "clip_16",
+   "audio": "audio/test/clip_16.mp3",
+   "voice": "bm_daniel",
+   "verb": "said",
+   "text": "Impossible! I saw that ship sail yesterday morning!",
+   "intended_emotion": "surprised",
+   "strength": 0.75
+  },
+  {
+   "id": "clip_17",
+   "audio": "audio/test/clip_17.mp3",
+   "voice": "bf_emma",
+   "verb": "whispered",
+   "text": "Rest now, my dear. I will stay beside you till morning.",
+   "intended_emotion": "tender",
+   "strength": 0.8
+  },
+  {
+   "id": "clip_18",
+   "audio": "audio/test/clip_18.mp3",
+   "voice": "bm_lewis",
+   "verb": "said",
+   "text": "You have always been the kindest friend I ever knew.",
+   "intended_emotion": "tender",
+   "strength": 0.75
+  },
+  {
+   "id": "clip_19",
+   "audio": "audio/test/clip_19.mp3",
+   "voice": "bm_fable",
+   "verb": "laughed",
+   "text": "Oh, brilliant plan. I am certain nothing could possibly go wrong.",
+   "intended_emotion": "sarcastic",
+   "strength": 0.8
+  },
+  {
+   "id": "clip_20",
+   "audio": "audio/test/clip_20.mp3",
+   "voice": "bf_lily",
+   "verb": "said",
+   "text": "How very generous of you to remember my name at last.",
+   "intended_emotion": "sarcastic",
+   "strength": 0.75
+  }
+ ]
+}
