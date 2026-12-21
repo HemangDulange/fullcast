@@ -13,7 +13,7 @@ authors = [{ name = "Hemang Dulange" }]
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.8", "mypy>=1.11"]
+dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.8", "mypy>=1.11", "soundfile", "scipy", "imageio-ffmpeg"]
 
 speakers = ["onnxruntime>=1.20", "tokenizers>=0.20,<1", "psutil>=5"]
 speech = ["onnxruntime>=1.20", "misaki", "num2words", "spacy", "soundfile", "pyworld", "kaldi-native-fbank", "scipy"]
