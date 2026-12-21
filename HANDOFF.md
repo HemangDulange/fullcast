@@ -15,8 +15,10 @@ Read in this order: this file, [SPEC.md](SPEC.md) (the full brief and its standi
 | 5. Narration | **Finished.** g2p trained on Kaggle, all 4 cut Kokoro files ready, `PronunciationDictionary`, pause/cache/stop-resume tests, voice similarity (`bench/results/phase5_voice_similarity.json`), Low Memory & Fast memory tests (`bench/results/narration_memory.json`), `docs/NARRATION.md` |
 | 6. Strong emotion | **Postponed.** Not started; Phase 7 and 8 run without it |
 | 7. Quality control and export | **Finished.** QC (`qc/repair.py`, `qc/words.py`, `qc/consistency.py`), export (`export/audiobook.py`), broken-audio tests (`tests/test_qc_export.py`), 5-book report (`bench/results/phase7_qc.json`), `docs/QC_EXPORT.md` |
+| 8. App | **Finished.** Local server (`src/fullcast/app/server.py`, `fullcast app`), Vite + React + TS + CSS UI (`web/`), Phase 6 marked unavailable, Playwright E2E + screenshots passed, 43 MB server peak (`bench/results/app_memory.json`), `docs/APP.md` |
+| 9 to 10 | **Not started** |
 
-What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast emotions BOOK`, and `fullcast cast BOOK`. Nothing else is reachable from the command line. There is no audiobook, app, demo, licence file, GitHub Actions workflow or release yet.
+What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast emotions BOOK`, `fullcast cast BOOK`, and `fullcast app` (`http://127.0.0.1:8765`). There is no public demo, licence file, GitHub Actions workflow or release yet.
 
 ### Measured results
 
@@ -36,6 +38,7 @@ What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast em
 | Narration, **voice similarity across emotions (4 voices)** | Own mean **0.729–0.855** vs other **0.104–0.154** (all closest to self) | `bench/results/phase5_voice_similarity.json` (Windows laptop) |
 | Narration, **peak memory (stage-separated subprocesses)** | Phonemize **490 MB**; synthesis **288 MB** (`int8`) / **431 MB** (`fp32`) | `bench/results/narration_memory.json` (Windows laptop) |
 | QC & export, **5 full public-domain chapters** | **93.1%** mean word accuracy (`tiny.en`), **0.886** mean voice consistency, **-19.72 to -19.93 dB** loudness | `bench/results/phase7_qc.json` (Windows laptop) |
+| App server, **peak memory** | **43 MB** (limit 700 MB) | `bench/results/app_memory.json` (Windows laptop) |
 | Emotion, **253 tuning lines** | 71.9% accuracy, 0.681 macro F1 (Linux tuning) | `bench/results/phase3_tuning.json` |
 
 The emotion figure is from the lines the settings were chosen on, so it is too optimistic. Do not quote it as the result. Those figures were measured on a 2-core Linux machine.
@@ -225,11 +228,12 @@ Written: `speech/spoken.py`, `phonemes.py`, `dictionary.py`, `script.py`, `expre
 - [x] Export `.m4b` with chapters, title, author and cover; MP3 chapters; JSON timings (`src/fullcast/export/audiobook.py`).
 - [x] Tests with deliberately broken audio (`tests/test_qc_export.py`) and 5-book full-chapter report (`bench/results/phase7_qc.json`, `docs/QC_EXPORT.md`).
 
-### Phase 8. App
+### Phase 8. App (finished; Phase 6 shown as unavailable)
 
-- [ ] Local server on 127.0.0.1 with Vite, React, TypeScript and hand-written CSS.
-- [ ] Import, cast, "Who said this?" review, emotion editing, generation with time remaining, listening with highlighted text. `speakers/decode.py` already accepts confirmed speakers and updates nearby guesses.
-- [ ] Playwright tests from import to export, desktop and phone screenshots, memory tests.
+- [x] Local server on `127.0.0.1` (`src/fullcast/app/server.py`, `fullcast app`) with Vite, React, TypeScript, and hand-written CSS (`web/`).
+- [x] Import, cast, "Who said this?" keyboard review with propagation, emotion editing, global expressiveness, generation with progress/ETA/stop/resume, listen & export view, dark/light themes, phone layout.
+- [x] Playwright E2E tests (`web/e2e/app.spec.ts`), desktop & phone screenshots inspected and polished, server memory test (`bench/results/app_memory.json`: 43 MB peak).
+- [x] Documented in `docs/APP.md`.
 
 ### Phase 9. Public demo
 

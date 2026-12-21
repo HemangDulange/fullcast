@@ -69,6 +69,12 @@ One line each, newest at the bottom of its phase.
 - **Pure-stdlib PNG cover fallback in `export/audiobook.py`** - creates a minimal cover image for `.m4b` metadata without adding a Pillow dependency.
 - **5-book QC report uses PDNC `validation` and `train` chapters only** - never opens test novels; `faster-whisper tiny.en` receives a 16 kHz float32 numpy array (never a file path).
 
+## Phase 8 (App)
+
+- **Python stdlib `ThreadingHTTPServer` bound strictly to `127.0.0.1`** - zero new runtime backend dependencies and only 43 MB peak memory (`bench/results/app_memory.json`).
+- **Strong emotion (Phase 6) explicitly shown as unavailable and disabled** - `/api/health` reports `strong_emotion_available: false`, `/api/projects/<id>/generate` rejects `strong_emotion: true` with HTTP 400, and the UI checkbox is disabled.
+- **Playwright runs against installed Google Chrome (`channel: "chrome"`)** - avoids downloading another browser binary.
+
 ## Handoff
 
 - **Pushed before phase 10** - Hemang asked for it because his plan was ending; this replaces the earlier no-push rule.

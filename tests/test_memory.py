@@ -63,3 +63,8 @@ def test_narration_memory_measurements_are_under_both_limits():
     saved = json.loads((ROOT / "bench" / "results" / "narration_memory.json").read_text(encoding="utf-8"))
     assert saved["modes"]["int8"]["peak_mb"] < LOW_LIMIT_MB
     assert saved["modes"]["fp32"]["peak_mb"] < FAST_LIMIT_MB
+
+
+def test_app_server_memory_measurement_is_under_the_limit():
+    saved = json.loads((ROOT / "bench" / "results" / "app_memory.json").read_text(encoding="utf-8"))
+    assert saved["peak_mb"] < LOW_LIMIT_MB

@@ -1,4 +1,4 @@
-"""Command line: ``fullcast import BOOK``, ``fullcast speakers BOOK``, ``fullcast emotions BOOK``, ``fullcast cast BOOK`` and ``fullcast fetch pdnc``."""
+"""Command line: ``fullcast import BOOK``, ``fullcast speakers BOOK``, ``fullcast emotions BOOK``, ``fullcast cast BOOK``, ``fullcast app`` and ``fullcast fetch pdnc``."""
 
 from __future__ import annotations
 
@@ -37,7 +37,14 @@ def main(argv: list[str] | None = None) -> int:
     cast.add_argument("--narrator", default="bm_george", help="default narrator voice id")
     fetch = sub.add_parser("fetch", help="download a dataset")
     fetch.add_argument("what", choices=["pdnc"])
+    app = sub.add_parser("app", help="start the local web app on http://127.0.0.1:8765")
+    app.add_argument("--port", type=int, default=8765)
     a = ap.parse_args(argv)
+    if a.command == "app":
+        from fullcast.app.server import serve
+
+        serve(port=a.port)
+        return 0
     if a.command == "fetch":
         from fullcast.data.pdnc import fetch as fetch_pdnc
 
