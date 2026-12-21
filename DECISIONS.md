@@ -58,6 +58,9 @@ One line each, newest at the bottom of its phase.
 - **Added `g2p_model` and `kokoro_model` pytest markers in `tests/conftest.py`** - lets pause tests run when local models are present and skip cleanly with instructions when absent.
 - **Saved first end-to-end chapter render to `work/pride_ch1.flac` (gitignored)** - keeps generated audio out of git while letting the user listen locally; Phase 5 stays unchecked until the second half is done.
 - **Fixed leading quote-mark bug in `speech/script.py` tag pause detection** - `y.text[:1].islower()` saw the closing quote mark `”` instead of the first letter of tags like `"Wait!" she cried.`, so it now strips leading quote marks and spaces first.
+- **Stripped punctuation inside `Phonemizer._fallback`** - prevents words like `"Oh!"` from reaching `g2p.onnx` with `!` attached.
+- **Added `PronunciationDictionary` (`src/fullcast/speech/dictionary.py`)** - keeps reader overrides separate from newly detected fallback words so edits are never overwritten.
+- **Measured narration memory with separate phonemize and synthesis subprocesses** - running `Phonemizer` (490 MB) and `Kokoro int8` (194–288 MB) in one process hit 708 MB (8 MB over the 700 MB limit); separate stage subprocesses peak at 490 MB (Low Memory `int8`: 288 MB synthesis) and 490 MB (Fast `fp32`: 431 MB synthesis).
 
 ## Handoff
 

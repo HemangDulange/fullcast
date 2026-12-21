@@ -1,0 +1,27 @@
+{
+ "machine": "6 cores, AMD64, Windows (AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD)",
+ "phonemize": {
+  "seconds": 5.3,
+  "peak_mb": 490
+ },
+ "modes": {
+  "int8": {
+   "precision": "int8",
+   "lines": 4,
+   "audio_seconds": 23.1,
+   "seconds": 19.8,
+   "peak_mb": 490,
+   "synthesis_peak_mb": 288,
+   "phonemize_peak_mb": 490
+  },
+  "fp32": {
+   "precision": "fp32",
+   "lines": 4,
+   "audio_seconds": 23.0,
+   "seconds": 15.1,
+   "peak_mb": 490,
+   "synthesis_peak_mb": 431,
+   "phonemize_peak_mb": 490
+  }
+ }
+}

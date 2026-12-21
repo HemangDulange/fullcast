@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from fullcast.memory import LOW_LIMIT_MB
+from fullcast.memory import FAST_LIMIT_MB, LOW_LIMIT_MB
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENE = (
@@ -57,3 +57,9 @@ def test_whole_book_emotion_measurements_are_under_the_limit():
     assert saved["books"]
     for name, b in saved["books"].items():
         assert b["peak_mb"] < LOW_LIMIT_MB, name
+
+
+def test_narration_memory_measurements_are_under_both_limits():
+    saved = json.loads((ROOT / "bench" / "results" / "narration_memory.json").read_text(encoding="utf-8"))
+    assert saved["modes"]["int8"]["peak_mb"] < LOW_LIMIT_MB
+    assert saved["modes"]["fp32"]["peak_mb"] < FAST_LIMIT_MB

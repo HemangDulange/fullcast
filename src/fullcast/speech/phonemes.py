@@ -74,7 +74,9 @@ class Phonemizer:
 
     def _fallback(self, british: bool):  # type: ignore[no-untyped-def]
         def say(token):  # type: ignore[no-untyped-def]
-            text = token.text
+            text = token.text.strip(".,!?;:—…“”\"()'’")
+            if not text:
+                return "", 1
             owner = re.match(r"(.+?)['’]s$", text)
             sounds = self.unknown(owner.group(1) if owner else text, british)
             if owner and sounds:

@@ -235,3 +235,25 @@ Measured on 2026-12-20 on 6 cores, AMD64, Windows (AMD64 Family 23 Model 96 Step
 | PrideAndPrejudice | 27 | 22 (22) | **0.912** | 0.598 ± 0.041 | **+0.314** | 0.472 |
 | WhereAngelsFearToTread | 17 | 13 (13) | **0.980** | 0.750 ± 0.043 | **+0.230** | 0.224 |
 | **Mean** | — | — | **0.941** | 0.654 | **+0.287** | — |
+
+## Narration (phase 5)
+
+### Voice similarity across emotions
+
+Measured on 2026-12-21 on 6 cores, AMD64, Windows (AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD) with kokoro-v1.0.int8.onnx (split) and wespeaker voxceleb_resnet34_LM.onnx. Each character's emotional lines (`angry`, `sad`, `happy`, `afraid` at strength `0.8`) are compared to their neutral line and to the other characters.
+
+| Character | Voice | Own mean | Own min | Other mean | Margin | Closest always self |
+|---|---|---|---|---|---|---|
+| Narrator | `bm_george` | **0.855** | 0.836 | 0.104 | **+0.751** | Yes |
+| Mr. Bennet | `am_adam` | **0.729** | 0.576 | 0.154 | **+0.576** | Yes |
+| Elizabeth | `bf_emma` | **0.821** | 0.759 | 0.139 | **+0.682** | Yes |
+| Mrs. Bennet | `af_sarah` | **0.786** | 0.713 | 0.129 | **+0.657** | Yes |
+
+### Memory in Low Memory and Fast modes
+
+Measured in a fresh process per mode on 6 cores, AMD64, Windows (AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD). Limits: 700 MB (Low Memory, `int8`) and 1200 MB (Fast, `fp32`).
+
+| Mode | Precision | Lines | Audio | Peak memory | Time |
+|---|---|---|---|---|---|
+| Low Memory | `int8` | 4 | 23.1 s | **490 MB** | 19.8 s |
+| Fast | `fp32` | 4 | 23.0 s | **490 MB** | 15.1 s |

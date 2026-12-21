@@ -72,7 +72,7 @@ def render() -> str:
     t = r["speakers"]["test"]
     for novel in t["nearest_name"]["per_novel"]:
         out.append(f"| {novel} | " + " | ".join(pct(t[k]["per_novel"][novel]["all"]) for k in NAMES) + " |")
-    out += ["", *speakers(), "", *emotions(), "", *casting()]
+    out += ["", *speakers(), "", *emotions(), "", *casting(), "", *narration()]
     return "\n".join(out) + "\n"
 
 
@@ -303,6 +303,46 @@ def casting() -> list[str]:
     out.append(
         f"| **Mean** | — | — | **{r['mean_fullcast_scene_distance']:.3f}** | {r['mean_random_scene_distance']:.3f} | **{r['mean_delta']:+.3f}** | — |"
     )
+    return out
+
+
+def narration() -> list[str]:
+    """Phase 5: voice similarity across emotions and narration memory in both modes."""
+    sim_path = ROOT / "bench/results/phase5_voice_similarity.json"
+    mem_path = ROOT / "bench/results/narration_memory.json"
+    if not sim_path.exists() and not mem_path.exists():
+        return []
+    out = ["## Narration (phase 5)", ""]
+    if sim_path.exists():
+        s = json.loads(sim_path.read_text(encoding="utf-8"))
+        out += [
+            "### Voice similarity across emotions",
+            "",
+            f"Measured on {s['date']} on {s['machine']} with {s['model']} and {s['judge']}. Each character's emotional lines (`angry`, `sad`, `happy`, `afraid` at strength `0.8`) are compared to their neutral line and to the other characters.",
+            "",
+            "| Character | Voice | Own mean | Own min | Other mean | Margin | Closest always self |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for n, v in s["characters"].items():
+            out.append(
+                f"| {n} | `{v['voice']}` | **{v['own_similarity_mean']:.3f}** | {v['own_similarity_min']:.3f} | {v['other_similarity_mean']:.3f} | **{v['margin']:+.3f}** | {'Yes' if v['closest_voice_always_self'] else 'No'} |"
+            )
+        out.append("")
+    if mem_path.exists():
+        m = json.loads(mem_path.read_text(encoding="utf-8"))
+        out += [
+            "### Memory in Low Memory and Fast modes",
+            "",
+            f"Measured in a fresh process per mode on {m['machine']}. Limits: 700 MB (Low Memory, `int8`) and 1200 MB (Fast, `fp32`).",
+            "",
+            "| Mode | Precision | Lines | Audio | Peak memory | Time |",
+            "|---|---|---|---|---|---|",
+        ]
+        for mode, label in (("int8", "Low Memory"), ("fp32", "Fast")):
+            v = m["modes"][mode]
+            out.append(
+                f"| {label} | `{mode}` | {v['lines']} | {v['audio_seconds']:.1f} s | **{v['peak_mb']} MB** | {v['seconds']:.1f} s |"
+            )
     return out
 
 
