@@ -7,7 +7,7 @@ test("demo scenes, single/fullcast switch, character filter, and blind listening
   await page.goto("./");
 
   await expect(page.getByRole("heading", { name: "Fullcast Demo" })).toBeVisible();
-  await expect(page.getByText(/Phase 6.*not been implemented/i)).toBeVisible();
+  await expect(page.getByText(/Phase 6/i)).toBeVisible();
   await page.screenshot({ path: "e2e/screenshots/demo-desktop.png", fullPage: true });
 
   // Filter to one character

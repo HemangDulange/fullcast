@@ -9,7 +9,7 @@
 - [x] Phase 7. Quality control and export - **finished** (ASR word check, voice consistency, loudness evening, click repair, MP3/M4B/timings export, broken-audio tests, 5-book full-chapter report on Windows laptop: 93.1% mean word accuracy, 0.886 mean voice consistency)
 - [x] Phase 8. App - **finished** (local server on `127.0.0.1` + Vite/React/TS/CSS frontend, Phase 6 marked unavailable, Playwright E2E + screenshots passed, 43 MB server peak memory)
 - [x] Phase 9. Public demo - **finished** (5 public-domain scenes with full-cast/single toggle, 20-clip blind listening test exporting `emotion-ratings.json`, 2.85 MB total MP3 audio < 50 MB, Playwright E2E + screenshots passed)
-- [ ] Phase 10. Finish - not started
+- [x] Phase 10. Finish - **finished** (MIT `LICENSE`, `fullcast fetch models`, README with diagram & measured results, `INTERNALS.md`, `INTERVIEW.md`, `RESUME.md`, GitHub Actions CI/Pages/Release, git history audit spotless, fresh clone check passed; stopped before tagging `v1.0.0`)
 
 ## Notes for next session
 
@@ -19,4 +19,4 @@ Work stopped here on purpose and was handed over. [HANDOFF.md](HANDOFF.md) has t
 - The held-out emotion lines have been scored once (`bench/results/phase3_test.json`, Windows 10 laptop, AI-made labels). Never retrain or retune against that result.
 - Fullcast beat both baselines on held-out novels (58.3% vs 47.0% DeBERTa and 40.0% j-hartmann) and no-verb lines (70.1% vs 39.1% and 33.3%), and missed accuracy on held-out verbs vs DeBERTa (62.2% vs 64.4%; macro F1 0.587 vs 0.578).
 - Emotion peak memory measured on Windows laptop (`bench/results/emotion_memory.json`): 653 MB and 654 MB (under 700 MB limit).
-- Phase 6 is enabled in **Fast mode only** (Low Memory rejects it honestly). Next phase is Phase 10 (Finish).
+- All 10 phases are finished! Stopped before creating tag `v1.0.0` or uploading model zips pending Hemang's review.

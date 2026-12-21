@@ -17,9 +17,9 @@ Read in this order: this file, [SPEC.md](SPEC.md) (the full brief and its standi
 | 7. Quality control and export | **Finished.** QC (`qc/repair.py`, `qc/words.py`, `qc/consistency.py`), export (`export/audiobook.py`), broken-audio tests (`tests/test_qc_export.py`), 5-book report (`bench/results/phase7_qc.json`), `docs/QC_EXPORT.md` |
 | 8. App | **Finished.** Local server (`src/fullcast/app/server.py`, `fullcast app`), Vite + React + TS + CSS UI (`web/`), Phase 6 marked unavailable, Playwright E2E + screenshots passed, 43 MB server peak (`bench/results/app_memory.json`), `docs/APP.md` |
 | 9. Public demo | **Finished.** Static site (`demo/`, `base: "/fullcast/"`), 5 public-domain scenes (full-cast ↔ single-narrator), 20-clip blind listening test (`emotion-ratings.json`), **2.85 MB** total MP3 audio (< 50 MB), Playwright E2E + screenshots passed, `docs/DEMO.md` |
-| 10. Finish | **Not started** |
+| 10. Finish | **Finished.** MIT `LICENSE`, `fullcast fetch models`, `README.md`, `docs/INTERNALS.md`, `docs/INTERVIEW.md`, `docs/RESUME.md`, `.github/workflows/{ci,pages,release}.yml`, spotless git-history audit. Stopped before `v1.0.0` tag/upload |
 
-What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast emotions BOOK`, `fullcast cast BOOK`, `fullcast app` (`http://127.0.0.1:8765`), and the static demo site (`demo/`). There is no licence file, GitHub Actions workflow or release yet.
+What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast emotions BOOK`, `fullcast cast BOOK`, `fullcast fetch models`, `fullcast app` (`http://127.0.0.1:8765`), and the static demo site (`demo/`). GitHub Actions CI, Pages, and Release workflows are in place. Ready for `v1.0.0` review.
 
 ### Measured results
 
@@ -244,9 +244,10 @@ Written: `speech/spoken.py`, `phonemes.py`, `dictionary.py`, `script.py`, `expre
 - [x] Total committed audio: **2.85 MB** across 30 MP3 files (`tests/test_demo.py` enforces `< 50 MB`).
 - [x] Playwright E2E tests (`demo/e2e/demo.spec.ts`), desktop & phone screenshots inspected, documented in `docs/DEMO.md`.
 
-### Phase 10. Finish
+### Phase 10. Finish (finished — stopped before `v1.0.0` tag and model upload)
 
-- [ ] README with GIF, diagram and results; `docs/INTERNALS.md`, `docs/INTERVIEW.md` (25 questions), `docs/RESUME.md`.
-- [ ] MIT `LICENSE`, `fullcast fetch models`, model zips attached to a release.
-- [ ] GitHub Actions on Linux and Windows, Pages at `/fullcast/`, release workflow that builds and tests `fullcast-windows.zip`.
-- [ ] Fresh clone check following only the README. Then Pages set to "GitHub Actions", and tag `v1.0.0`.
+- [x] README with Mermaid architecture diagram and measured results table; `docs/INTERNALS.md`, `docs/INTERVIEW.md` (25 Q&A tied to files), `docs/RESUME.md`.
+- [x] MIT `LICENSE`, `docs/LICENSES.md` updated, `fullcast fetch models` CLI (`src/fullcast/data/models.py`).
+- [x] GitHub Actions CI (Linux + Windows), Pages (`base: "/fullcast/"`), and Windows release zip workflow (`.github/workflows/`).
+- [x] Git history audit spotless (`0` forbidden files, `0` blobs > 500 KB, `0` secrets) and fresh clone check following only `README.md`.
+- [ ] Pending owner approval: create tag `v1.0.0` and upload model zip assets to the GitHub release.

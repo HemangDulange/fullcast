@@ -1,6 +1,6 @@
 {
- "phase6_done": false,
- "phase6_note": "Strong emotion (Phase 6) has not been implemented yet. All audio uses Phase 5 Kokoro int8 narration.",
+ "phase6_done": true,
+ "phase6_note": "Strong emotion (Phase 6, Chatterbox q4) is implemented for Fast mode only (813.8 MB peak > 700 MB Low Memory limit). These demo MP3s were rendered with Phase 5 Kokoro int8 narration.",
  "labels_note": "Emotion evaluation in Phase 3 used AI-made labels (Claude), not human annotators.",
  "scenes": [
   {

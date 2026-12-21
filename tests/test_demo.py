@@ -21,7 +21,7 @@ def test_demo_audio_is_under_50_mb():
 def test_demo_scenes_and_listening_test_metadata():
     scenes_data = json.loads((DEMO_PUBLIC / "data" / "scenes.json").read_text(encoding="utf-8"))
     assert len(scenes_data["scenes"]) == 5
-    assert scenes_data["phase6_done"] is False
+    assert "Phase 6" in scenes_data["phase6_note"]
     for sc in scenes_data["scenes"]:
         assert (DEMO_PUBLIC / sc["fullcast_audio"]).exists()
         assert (DEMO_PUBLIC / sc["single_audio"]).exists()

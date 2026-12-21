@@ -18,5 +18,13 @@ Everything the project uses so far, what it is for, and whether it is in this re
 | PyTorch, scikit-learn | BSD-3-Clause | training only | no |
 | numpy | BSD-3-Clause | scoring | no |
 | pytest, hypothesis, ruff, mypy | MIT / MPL-2.0 / MIT / MIT | development | no |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) / [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) | Apache-2.0 | main narration voices & blends | no |
+| [WeSpeaker ResNet34-LM](https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM) | CC-BY 4.0 | voice similarity & casting distance | no |
+| [misaki](https://github.com/hexgrad/misaki) | Apache-2.0 | English grapheme-to-phoneme dictionary & rules (replaces GPL-3.0 `espeak-ng`) | no |
+| [chatterbox-ONNX](https://huggingface.co/onnx-community/chatterbox-ONNX) | MIT | strong emotion synthesis (Fast mode only) | no |
+| [resemble-perth](https://pypi.org/project/resemble-perth/) | MIT | implicit audio watermark on expressive clips | no |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | MIT | ASR word-accuracy QC (16 kHz float32 arrays) | no |
+| [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) | BSD-2-Clause (bundles FFmpeg; check LGPL/GPL build flags before redistributing binaries) | MP3 and `.m4b` export | no |
+| React, Vite, TypeScript, Playwright | MIT / MIT / Apache-2.0 / Apache-2.0 | local web app (`web/`) and public demo (`demo/`) | no |
 
-Components of later phases are added here when those phases are finished.
+`espeak-ng` (GPL-3.0) is intentionally **not** used or bundled; Fullcast uses `misaki` plus its custom spelling-to-sound model (`models/g2p`).

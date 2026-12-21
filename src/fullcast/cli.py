@@ -35,8 +35,8 @@ def main(argv: list[str] | None = None) -> int:
     cast.add_argument("--earlier", type=Path, help="saved cast.json from a prequel to keep voices")
     cast.add_argument("--accent", choices=["british", "american"], default="british")
     cast.add_argument("--narrator", default="bm_george", help="default narrator voice id")
-    fetch = sub.add_parser("fetch", help="download a dataset")
-    fetch.add_argument("what", choices=["pdnc"])
+    fetch = sub.add_parser("fetch", help="download a dataset or model archives")
+    fetch.add_argument("what", choices=["pdnc", "models"])
     app = sub.add_parser("app", help="start the local web app on http://127.0.0.1:8765")
     app.add_argument("--port", type=int, default=8765)
     a = ap.parse_args(argv)
@@ -46,10 +46,20 @@ def main(argv: list[str] | None = None) -> int:
         serve(port=a.port)
         return 0
     if a.command == "fetch":
-        from fullcast.data.pdnc import fetch as fetch_pdnc
+        if a.what == "pdnc":
+            from fullcast.data.pdnc import fetch as fetch_pdnc
 
-        print(fetch_pdnc())
-        return 0
+            print(fetch_pdnc())
+            return 0
+        from fullcast.data.models import fetch_models
+
+        try:
+            names = fetch_models()
+            print(f"Downloaded and verified models: {', '.join(names)}")
+            return 0
+        except RuntimeError as exc:
+            print(exc, file=sys.stderr)
+            return 1
     try:
         book = import_file(a.book)
     except FileNotFoundError:

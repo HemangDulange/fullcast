@@ -87,6 +87,12 @@ One line each, newest at the bottom of its phase.
 - **Fixed and required `resemble-perth` implicit watermarking** - root causes of the earlier load failure were missing `pkg_resources` (`setuptools<81`), `librosa`, and `torchaudio`. Verified `det=1.0` at 383.4 MB peak; `apply_watermark()` refuses to emit unwatermarked audio.
 - **Reference clips strictly use each character's own Kokoro main voice** - no real-person recordings.
 
+## Phase 10 (Finish)
+
+- **MIT `LICENSE` covers original Fullcast code only** - third-party models/datasets remain under their own licences in `docs/LICENSES.md`.
+- **Added `fullcast fetch models` with SHA-256 verification** - downloads speaker and emotion zips from GitHub Releases and deletes corrupt archives automatically.
+- **Stopped before tagging `v1.0.0` or uploading model files** - per user instruction, presenting the release plan first.
+
 ## Handoff
 
 - **Pushed before phase 10** - Hemang asked for it because his plan was ending; this replaces the earlier no-push rule.

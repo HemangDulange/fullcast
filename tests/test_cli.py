@@ -52,3 +52,15 @@ def test_cast_reuses_existing_cast_without_model(tmp_path, capsys, monkeypatch):
     Cast("b", [Role("Narrator", [], "U", "adult", [], 0, "bm_george")]).save(out)
     assert main(["cast", str(f), "--out", str(out)]) == 0
     assert "Reusing existing cast" in capsys.readouterr().out
+
+
+def test_fetch_models_sha256_check(tmp_path):
+    from fullcast.data.models import verify_sha256
+
+    sample = tmp_path / "sample.bin"
+    sample.write_bytes(b"fullcast")
+    assert verify_sha256(sample, "77c67762a3d72c970f6f51b710b98463e6c75852e81b448d6833c7c8e58d8a9f") is False
+    import hashlib
+
+    real = hashlib.sha256(b"fullcast").hexdigest()
+    assert verify_sha256(sample, real) is True
