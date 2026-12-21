@@ -5,8 +5,8 @@
 - [x] Phase 3. How they feel - **finished** (measured on Windows laptop; missed accuracy target vs DeBERTa on held-out verbs: 62.2% vs 64.4%)
 - [x] Phase 4. Casting - **finished** (122-voice bank measured, `cast` CLI added, tested, benchmarked on Windows laptop: +0.287 mean within-scene voice distance over random)
 - [x] Phase 5. Narration - **finished** (g2p Kaggle score recorded, pronunciation dictionary, stop/resume & voice-change cache tests, pause tests, voice similarity, and Low Memory / Fast mode memory tests measured on Windows laptop)
-- [ ] Phase 6. Strong emotion - not started
-- [ ] Phase 7. Quality control and export - not started
+- [ ] Phase 6. Strong emotion - **postponed** (not started; Phase 7 and Phase 8 run on Phase 5 narration output)
+- [x] Phase 7. Quality control and export - **finished** (ASR word check, voice consistency, loudness evening, click repair, MP3/M4B/timings export, broken-audio tests, 5-book full-chapter report on Windows laptop: 93.1% mean word accuracy, 0.886 mean voice consistency)
 - [ ] Phase 8. App - not started
 - [ ] Phase 9. Public demo - not started
 - [ ] Phase 10. Finish - not started
@@ -19,4 +19,4 @@ Work stopped here on purpose and was handed over. [HANDOFF.md](HANDOFF.md) has t
 - The held-out emotion lines have been scored once (`bench/results/phase3_test.json`, Windows 10 laptop, AI-made labels). Never retrain or retune against that result.
 - Fullcast beat both baselines on held-out novels (58.3% vs 47.0% DeBERTa and 40.0% j-hartmann) and no-verb lines (70.1% vs 39.1% and 33.3%), and missed accuracy on held-out verbs vs DeBERTa (62.2% vs 64.4%; macro F1 0.587 vs 0.578).
 - Emotion peak memory measured on Windows laptop (`bench/results/emotion_memory.json`): 653 MB and 654 MB (under 700 MB limit).
-- Next phase is Phase 6 (Strong emotion). Run phonemisation and Kokoro synthesis in separate subprocesses in Low Memory mode (490 MB phonemize + 288 MB int8 synthesis vs 708 MB combined in one process).
+- Phase 6 is postponed. Phase 7 runs directly on Phase 5 narration output. Next phase is Phase 8 (App).

@@ -13,7 +13,8 @@ Read in this order: this file, [SPEC.md](SPEC.md) (the full brief and its standi
 | 3. How they feel | **Finished.** Scored once on the Windows laptop (`bench/results/phase3_test.json`, AI-made labels). Beat both baselines on held-out novels and no-verb lines; missed accuracy vs DeBERTa on held-out verbs (62.2% vs 64.4%). Never tune against that result |
 | 4. Casting | **Finished.** 122-voice bank measured (`src/fullcast/casting/voice_bank.json`), tested (`tests/test_casting.py`), `fullcast cast` CLI added, benchmarked on validation novels (`bench/results/phase4_casting.json`) |
 | 5. Narration | **Finished.** g2p trained on Kaggle, all 4 cut Kokoro files ready, `PronunciationDictionary`, pause/cache/stop-resume tests, voice similarity (`bench/results/phase5_voice_similarity.json`), Low Memory & Fast memory tests (`bench/results/narration_memory.json`), `docs/NARRATION.md` |
-| 6 to 10 | **Not started** |
+| 6. Strong emotion | **Postponed.** Not started; Phase 7 and 8 run without it |
+| 7. Quality control and export | **Finished.** QC (`qc/repair.py`, `qc/words.py`, `qc/consistency.py`), export (`export/audiobook.py`), broken-audio tests (`tests/test_qc_export.py`), 5-book report (`bench/results/phase7_qc.json`), `docs/QC_EXPORT.md` |
 
 What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast emotions BOOK`, and `fullcast cast BOOK`. Nothing else is reachable from the command line. There is no audiobook, app, demo, licence file, GitHub Actions workflow or release yet.
 
@@ -34,6 +35,7 @@ What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast em
 | Spelling-to-sound (`models/g2p/g2p.json`, **4,000 held-out test words**) | **72.1%** words right (`0.7212`), **5.3%** sound error rate (`0.0527`) | `models/g2p/g2p.json` (trained on Kaggle, epoch 8, 113.6 min) |
 | Narration, **voice similarity across emotions (4 voices)** | Own mean **0.729–0.855** vs other **0.104–0.154** (all closest to self) | `bench/results/phase5_voice_similarity.json` (Windows laptop) |
 | Narration, **peak memory (stage-separated subprocesses)** | Phonemize **490 MB**; synthesis **288 MB** (`int8`) / **431 MB** (`fp32`) | `bench/results/narration_memory.json` (Windows laptop) |
+| QC & export, **5 full public-domain chapters** | **93.1%** mean word accuracy (`tiny.en`), **0.886** mean voice consistency, **-19.72 to -19.93 dB** loudness | `bench/results/phase7_qc.json` (Windows laptop) |
 | Emotion, **253 tuning lines** | 71.9% accuracy, 0.681 macro F1 (Linux tuning) | `bench/results/phase3_tuning.json` |
 
 The emotion figure is from the lines the settings were chosen on, so it is too optimistic. Do not quote it as the result. Those figures were measured on a 2-core Linux machine.
@@ -216,12 +218,12 @@ Written: `speech/spoken.py`, `phonemes.py`, `dictionary.py`, `script.py`, `expre
 - [ ] Settings Off, Strong moments only, More, with the extra time shown.
 - [ ] Report every emotion against phase 5. Expect sad, tender and afraid to be hard.
 
-### Phase 7. Quality control and export
+### Phase 7. Quality control and export (finished; Phase 6 postponed)
 
-- [ ] Transcribe with faster-whisper (pass it a 16 kHz array) and retry lines with wrong words.
-- [ ] Voice consistency, loudness and click repair.
-- [ ] Export `.m4b` with chapters, title and cover; MP3 chapters; timings for every line.
-- [ ] Tests with deliberately broken audio, and reports for one chapter from each of 5 books.
+- [x] Transcribe with `faster-whisper` (16 kHz float32 array) and retry bad lines (`src/fullcast/qc/words.py`).
+- [x] Voice consistency (`src/fullcast/qc/consistency.py`), loudness evening, and click repair (`src/fullcast/qc/repair.py`).
+- [x] Export `.m4b` with chapters, title, author and cover; MP3 chapters; JSON timings (`src/fullcast/export/audiobook.py`).
+- [x] Tests with deliberately broken audio (`tests/test_qc_export.py`) and 5-book full-chapter report (`bench/results/phase7_qc.json`, `docs/QC_EXPORT.md`).
 
 ### Phase 8. App
 

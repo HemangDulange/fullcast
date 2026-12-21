@@ -257,3 +257,16 @@ Measured in a fresh process per mode on 6 cores, AMD64, Windows (AMD64 Family 23
 |---|---|---|---|---|---|
 | Low Memory | `int8` | 4 | 23.1 s | **490 MB** | 19.8 s |
 | Fast | `fp32` | 4 | 23.0 s | **490 MB** | 15.1 s |
+
+## Quality control and export (phase 7)
+
+Measured on 2026-12-21 on 6 cores, AMD64, Windows (AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD). Phase 6 is postponed (`postponed (Phase 7 run on Phase 5 Kokoro int8 output only)`). Word accuracy uses `tiny.en (int8, 16 kHz numpy array)`.
+
+| Book | Chapter | Pieces | Audio | Word accuracy | Mean WER | Voice consistency mean (min) | Final loudness | Clicks repaired | MP3 | M4B |
+|---|---|---|---|---|---|---|---|---|---|---|
+| PrideAndPrejudice | CHAPTER XII. | 21 | 245.1 s | **95.9%** | 0.0415 | **0.949** (0.662) | -19.93 dB | 29 | 2.0 MB | 2.1 MB |
+| Persuasion | Chapter 24 | 47 | 572.3 s | **95.1%** | 0.0494 | **0.951** (0.466) | -19.92 dB | 78 | 4.6 MB | 4.9 MB |
+| ARoomWithAView | Chapter XX: The End of the Middle Ages | 108 | 525.6 s | **91.4%** | 0.0856 | **0.852** (0.442) | -19.90 dB | 109 | 4.2 MB | 4.5 MB |
+| WhereAngelsFearToTread | Chapter 9 | 126 | 836.6 s | **90.8%** | 0.0924 | **0.846** (0.468) | -19.87 dB | 118 | 6.7 MB | 7.1 MB |
+| AlicesAdventuresInWonderland | CHAPTER III. A Caucus-Race and a Long Tale | 144 | 561.2 s | **92.5%** | 0.0745 | **0.832** (0.335) | -19.72 dB | 77 | 4.5 MB | 4.8 MB |
+| **Mean** | — | — | — | **93.1%** | — | **0.886** | — | — | — | — |

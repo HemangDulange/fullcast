@@ -62,6 +62,13 @@ One line each, newest at the bottom of its phase.
 - **Added `PronunciationDictionary` (`src/fullcast/speech/dictionary.py`)** - keeps reader overrides separate from newly detected fallback words so edits are never overwritten.
 - **Measured narration memory with separate phonemize and synthesis subprocesses** - running `Phonemizer` (490 MB) and `Kokoro int8` (194–288 MB) in one process hit 708 MB (8 MB over the 700 MB limit); separate stage subprocesses peak at 490 MB (Low Memory `int8`: 288 MB synthesis) and 490 MB (Fast `fp32`: 431 MB synthesis).
 
+## Phase 7 (Phase 6 postponed)
+
+- **Phase 6 (Strong emotion) postponed** - per user instruction, Phase 6 is not started; Phase 7 runs directly on Phase 5 Kokoro `int8` output and Phase 8 shows strong emotion as unavailable.
+- **Installed `imageio-ffmpeg` into `.venv` for local `ffmpeg`** - avoids modifying system PATH outside this folder while giving real MP3 and `.m4b` export with chapters and cover.
+- **Pure-stdlib PNG cover fallback in `export/audiobook.py`** - creates a minimal cover image for `.m4b` metadata without adding a Pillow dependency.
+- **5-book QC report uses PDNC `validation` and `train` chapters only** - never opens test novels; `faster-whisper tiny.en` receives a 16 kHz float32 numpy array (never a file path).
+
 ## Handoff
 
 - **Pushed before phase 10** - Hemang asked for it because his plan was ending; this replaces the earlier no-push rule.

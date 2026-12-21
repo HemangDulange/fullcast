@@ -72,7 +72,7 @@ def render() -> str:
     t = r["speakers"]["test"]
     for novel in t["nearest_name"]["per_novel"]:
         out.append(f"| {novel} | " + " | ".join(pct(t[k]["per_novel"][novel]["all"]) for k in NAMES) + " |")
-    out += ["", *speakers(), "", *emotions(), "", *casting(), "", *narration()]
+    out += ["", *speakers(), "", *emotions(), "", *casting(), "", *narration(), "", *qc_export()]
     return "\n".join(out) + "\n"
 
 
@@ -343,6 +343,30 @@ def narration() -> list[str]:
             out.append(
                 f"| {label} | `{mode}` | {v['lines']} | {v['audio_seconds']:.1f} s | **{v['peak_mb']} MB** | {v['seconds']:.1f} s |"
             )
+    return out
+
+
+def qc_export() -> list[str]:
+    """Phase 7: word accuracy, voice consistency, loudness, and export across 5 public-domain chapters."""
+    path = ROOT / "bench/results/phase7_qc.json"
+    if not path.exists():
+        return []
+    r = json.loads(path.read_text(encoding="utf-8"))
+    out = [
+        "## Quality control and export (phase 7)",
+        "",
+        f"Measured on {r['date']} on {r['machine']}. Phase 6 is postponed (`{r['phase6_status']}`). Word accuracy uses `{r['whisper_model']}`.",
+        "",
+        "| Book | Chapter | Pieces | Audio | Word accuracy | Mean WER | Voice consistency mean (min) | Final loudness | Clicks repaired | MP3 | M4B |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for name, b in r["books"].items():
+        out.append(
+            f"| {name} | {b['chapter_title']} | {b['pieces']} | {b['audio_seconds']:.1f} s | **{pct(b['word_accuracy'])}** | {b['mean_wer']:.4f} | **{b['voice_consistency_mean']:.3f}** ({b['voice_consistency_min']:.3f}) | {b['loudness_db_final']:.2f} dB | {b['clicks_repaired']} | {b['mp3_bytes'] / 1e6:.1f} MB | {b['m4b_bytes'] / 1e6:.1f} MB |"
+        )
+    out.append(
+        f"| **Mean** | — | — | — | **{pct(r['mean_word_accuracy'])}** | — | **{r['mean_voice_consistency']:.3f}** | — | — | — | — |"
+    )
     return out
 
 
