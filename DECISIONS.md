@@ -81,6 +81,12 @@ One line each, newest at the bottom of its phase.
 - **Disclosed Phase 6 status plainly in `scenes.json` and the UI banner** - all demo audio uses Phase 5 Kokoro `int8` narration.
 - **Kept total committed demo audio at 2.85 MB across 30 MP3s** - well under the 50 MB limit, enforced by `tests/test_demo.py`.
 
+## Phase 6 (Strong emotion — Fast mode only)
+
+- **Enabled Chatterbox ONNX (q4 LM) in Fast mode only** - `bench/results/chatterbox_memory.json` measured `conditional_decoder.onnx` alone at 813.8 MB (> 700 MB Low Memory limit, < 1200 MB Fast mode limit when loaded one part at a time in subprocesses).
+- **Fixed and required `resemble-perth` implicit watermarking** - root causes of the earlier load failure were missing `pkg_resources` (`setuptools<81`), `librosa`, and `torchaudio`. Verified `det=1.0` at 383.4 MB peak; `apply_watermark()` refuses to emit unwatermarked audio.
+- **Reference clips strictly use each character's own Kokoro main voice** - no real-person recordings.
+
 ## Handoff
 
 - **Pushed before phase 10** - Hemang asked for it because his plan was ending; this replaces the earlier no-push rule.

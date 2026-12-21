@@ -25,6 +25,7 @@ from fullcast.emotion.read import emotion_folder
 from fullcast.export.audiobook import ChapterAudio, export_chapter_mp3, export_m4b, write_timings
 from fullcast.speakers.attribute import model_folder
 from fullcast.speakers.characters import find_characters
+from fullcast.speech.strong_emotion import allowed_in_mode, status_info
 from fullcast.text.importers import build_book
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -369,8 +370,7 @@ def make_handler(dist_dir: Path, data_root: Path) -> type[BaseHTTPRequestHandler
                             "free_ram_gb": _free_ram_gb(),
                             "default_mode": _default_mode(),
                             "emotions": list(EMOTIONS),
-                            "strong_emotion_available": False,
-                            "strong_emotion_reason": "Unavailable (Phase 6 postponed)",
+                            **status_info(),
                             "models": {
                                 "speaker": (model_folder() / "speaker.onnx").exists(),
                                 "emotion": (emotion_folder() / "emotion.onnx").exists(),
@@ -507,8 +507,19 @@ def make_handler(dist_dir: Path, data_root: Path) -> type[BaseHTTPRequestHandler
                         return
                     if sub == "generate":
                         mode = str(body.get("mode", _default_mode()))
-                        if body.get("strong_emotion"):
-                            self._json({"error": "Strong emotion is unavailable (Phase 6 postponed)."}, 400)
+                        strong_setting = str(body.get("strong_emotion_setting", "off"))
+                        if (body.get("strong_emotion") or strong_setting != "off") and not allowed_in_mode(
+                            mode
+                        ):
+                            self._json(
+                                {
+                                    "error": (
+                                        "Strong emotion is available in Fast mode only "
+                                        "(conditional_decoder needs 813.8 MB, exceeding the 700 MB Low Memory limit)."
+                                    )
+                                },
+                                400,
+                            )
                             return
                         self._json(_start_generation(pdir, pid, mode))
                         return

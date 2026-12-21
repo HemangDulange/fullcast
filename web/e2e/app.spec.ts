@@ -21,15 +21,14 @@ test("full workflow: import, cast, review, emotion, phase6 notice, theme, screen
   await page.locator(".choice-btn").first().click();
   await expect(page.getByRole("status")).toContainText("Assigned");
 
-  // Emotions & Phase 6 postponed notice
+  // Emotions & Strong emotion Fast-mode-only notice
   await page.getByRole("button", { name: "4. Emotions" }).click();
-  await expect(page.getByText(/Unavailable \(Phase 6 postponed\)/)).toBeVisible();
+  await expect(page.getByText(/Strong emotion \(Chatterbox q4\):/)).toBeVisible();
 
-  // Generate view has Strong emotion disabled
+  // Generate view disables Strong emotion in Low Memory mode
   await page.getByRole("button", { name: "5. Generate" }).click();
-  const strongCheckbox = page.locator('input[type="checkbox"]');
-  await expect(strongCheckbox).toBeDisabled();
-  await expect(strongCheckbox).not.toBeChecked();
+  await page.getByLabel("Memory mode").selectOption("low");
+  await expect(page.locator("#strong-select")).toBeDisabled();
 
   // Dark theme toggle & screenshot
   await page.getByRole("button", { name: "Toggle theme" }).click();

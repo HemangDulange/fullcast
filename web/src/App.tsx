@@ -76,6 +76,7 @@ export function App() {
 
   // Generation settings
   const [mode, setMode] = useState<"low" | "fast">("low");
+  const [strongSetting, setStrongSetting] = useState<"off" | "strong" | "more">("off");
   const [currentTime, setCurrentTime] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -210,9 +211,15 @@ export function App() {
 
   async function handleGenerate() {
     if (!active) return;
+    const allowStrong =
+      Boolean(health?.strong_emotion_available) &&
+      (health?.strong_emotion_modes || []).includes(mode);
     const st = await api<JobStatus>(`/api/projects/${active.id}/generate`, {
       method: "POST",
-      body: JSON.stringify({ mode }),
+      body: JSON.stringify({
+        mode,
+        strong_emotion_setting: allowStrong ? strongSetting : "off",
+      }),
     });
     setStatus(st);
   }
@@ -448,10 +455,11 @@ export function App() {
           />
 
           <div className="notice" role="note" aria-label="Strong emotion status">
-            <strong>Strong emotion (expressive model): Unavailable (Phase 6 postponed).</strong>{" "}
-            <span className="muted">
-              Fullcast currently uses everyday emotion shaping on the main Kokoro voice model only.
-            </span>
+            <strong>
+              Strong emotion (Chatterbox q4):{" "}
+              {health?.strong_emotion_available ? "Fast mode only" : "Unavailable"}.
+            </strong>{" "}
+            <span className="muted">{health?.strong_emotion_reason}</span>
           </div>
 
           <div style={{ marginTop: 14 }}>
@@ -509,10 +517,29 @@ export function App() {
           </select>
 
           <div className="notice">
-            <label style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
-              <input type="checkbox" disabled checked={false} />
-              Strong emotion (Chatterbox) — <strong>Unavailable (Phase 6 postponed)</strong>
+            <label htmlFor="strong-select" style={{ margin: 0 }}>
+              Strong emotion (Chatterbox q4 · Perth watermark on)
             </label>
+            <select
+              id="strong-select"
+              style={{ marginTop: 6 }}
+              disabled={!(health?.strong_emotion_available && (health.strong_emotion_modes || []).includes(mode))}
+              value={
+                health?.strong_emotion_available && (health.strong_emotion_modes || []).includes(mode)
+                  ? strongSetting
+                  : "off"
+              }
+              onChange={(e) => setStrongSetting(e.target.value as "off" | "strong" | "more")}
+            >
+              <option value="off">Off (Phase 5 Kokoro only)</option>
+              <option value="strong">Strong moments only (~26s extra per line)</option>
+              <option value="more">More expressive lines (~26s extra per line)</option>
+            </select>
+            <div className="muted" style={{ marginTop: 6 }}>
+              {mode === "low"
+                ? "Disabled in Low Memory mode (conditional_decoder peaks at 813.8 MB > 700 MB limit). Switch to Fast mode to enable."
+                : health?.strong_emotion_reason}
+            </div>
           </div>
 
           <div className="row">

@@ -13,7 +13,7 @@ Read in this order: this file, [SPEC.md](SPEC.md) (the full brief and its standi
 | 3. How they feel | **Finished.** Scored once on the Windows laptop (`bench/results/phase3_test.json`, AI-made labels). Beat both baselines on held-out novels and no-verb lines; missed accuracy vs DeBERTa on held-out verbs (62.2% vs 64.4%). Never tune against that result |
 | 4. Casting | **Finished.** 122-voice bank measured (`src/fullcast/casting/voice_bank.json`), tested (`tests/test_casting.py`), `fullcast cast` CLI added, benchmarked on validation novels (`bench/results/phase4_casting.json`) |
 | 5. Narration | **Finished.** g2p trained on Kaggle, all 4 cut Kokoro files ready, `PronunciationDictionary`, pause/cache/stop-resume tests, voice similarity (`bench/results/phase5_voice_similarity.json`), Low Memory & Fast memory tests (`bench/results/narration_memory.json`), `docs/NARRATION.md` |
-| 6. Strong emotion | **Postponed.** Not started; Phase 7 and 8 run without it |
+| 6. Strong emotion | **Implemented (Fast mode only).** `chatterbox-ONNX` q4 measured (`bench/results/chatterbox_memory.json`: max part `813.8 MB` > `700 MB` Low Memory limit, fits `< 1200 MB` Fast mode). `resemble-perth` watermark fixed and verified (`det=1.0`, `383.4 MB`). Wired into `src/fullcast/speech/strong_emotion.py` and the app |
 | 7. Quality control and export | **Finished.** QC (`qc/repair.py`, `qc/words.py`, `qc/consistency.py`), export (`export/audiobook.py`), broken-audio tests (`tests/test_qc_export.py`), 5-book report (`bench/results/phase7_qc.json`), `docs/QC_EXPORT.md` |
 | 8. App | **Finished.** Local server (`src/fullcast/app/server.py`, `fullcast app`), Vite + React + TS + CSS UI (`web/`), Phase 6 marked unavailable, Playwright E2E + screenshots passed, 43 MB server peak (`bench/results/app_memory.json`), `docs/APP.md` |
 | 9. Public demo | **Finished.** Static site (`demo/`, `base: "/fullcast/"`), 5 public-domain scenes (full-cast ↔ single-narrator), 20-clip blind listening test (`emotion-ratings.json`), **2.85 MB** total MP3 audio (< 50 MB), Playwright E2E + screenshots passed, `docs/DEMO.md` |
@@ -40,6 +40,7 @@ What works today: `fullcast import BOOK`, `fullcast speakers BOOK`, `fullcast em
 | Narration, **peak memory (stage-separated subprocesses)** | Phonemize **490 MB**; synthesis **288 MB** (`int8`) / **431 MB** (`fp32`) | `bench/results/narration_memory.json` (Windows laptop) |
 | QC & export, **5 full public-domain chapters** | **93.1%** mean word accuracy (`tiny.en`), **0.886** mean voice consistency, **-19.72 to -19.93 dB** loudness | `bench/results/phase7_qc.json` (Windows laptop) |
 | App server, **peak memory** | **43 MB** (limit 700 MB) | `bench/results/app_memory.json` (Windows laptop) |
+| Strong emotion (`chatterbox-ONNX` q4), **max single part** | **813.8 MB** (`conditional_decoder.onnx`) — **Fast mode only** | `bench/results/chatterbox_memory.json` (Windows laptop) |
 | Emotion, **253 tuning lines** | 71.9% accuracy, 0.681 macro F1 (Linux tuning) | `bench/results/phase3_tuning.json` |
 
 The emotion figure is from the lines the settings were chosen on, so it is too optimistic. Do not quote it as the result. Those figures were measured on a 2-core Linux machine.

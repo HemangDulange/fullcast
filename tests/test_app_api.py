@@ -36,11 +36,13 @@ def _req(url: str, method: str = "GET", body: dict | None = None):
         return resp.status, json.loads(resp.read().decode("utf-8"))
 
 
-def test_health_reports_phase6_unavailable(app_url):
+def test_health_reports_strong_emotion_fast_mode_only(app_url):
     status, data = _req(f"{app_url}/api/health")
     assert status == 200
-    assert data["strong_emotion_available"] is False
-    assert "postponed" in data["strong_emotion_reason"].lower()
+    assert "strong_emotion_available" in data
+    assert "strong_emotion_modes" in data
+    if data["strong_emotion_available"]:
+        assert data["strong_emotion_modes"] == ["fast"]
     assert data["default_mode"] in ("low", "fast")
 
 
@@ -87,7 +89,11 @@ def test_import_review_propagate_emotion_and_cast_flow(app_url):
     assert emo["line"]["emotion"] == "happy"
     assert emo["line"]["strength"] == 0.8
 
-    # Reject strong_emotion flag honestly.
+    # Reject strong_emotion in Low Memory mode honestly.
     with pytest.raises(urllib.error.HTTPError) as exc:
-        _req(f"{app_url}/api/projects/{pid}/generate", method="POST", body={"strong_emotion": True})
+        _req(
+            f"{app_url}/api/projects/{pid}/generate",
+            method="POST",
+            body={"mode": "low", "strong_emotion_setting": "strong"},
+        )
     assert exc.value.code == 400

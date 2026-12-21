@@ -4,7 +4,10 @@ export interface Health {
   default_mode: "low" | "fast";
   emotions: string[];
   strong_emotion_available: boolean;
+  strong_emotion_modes: string[];
+  strong_emotion_settings: string[];
   strong_emotion_reason: string;
+  watermark_enabled: boolean;
   models: Record<string, boolean>;
 }
 
